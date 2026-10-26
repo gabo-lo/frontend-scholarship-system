@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { PageHeader, Table, TableColumn, TableAction, ToastService } from '@mean/shared';
-import { TENANTS_MOCK, Tenant } from '../../core/mock/tenants.mock';
+import { TENANTS_MOCK, Tenant } from './tenants-list.model';
 
 @Component({
   selector: 'app-tenants-list',

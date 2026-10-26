@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { delay, tap } from 'rxjs/operators';
 import { AuthUser, LoginRequest, LoginResponse, Role } from './auth.model';
-import { AUTH_MOCK_USERS } from '../mock/auth.mock';
+import { AUTH_MOCK_USERS } from './auth.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

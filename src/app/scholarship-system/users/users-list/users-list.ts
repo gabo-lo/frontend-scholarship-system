@@ -6,8 +6,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
 import { PageHeader, Table, TableColumn, TableAction, ToastService } from '@mean/shared';
 import { AuthService, Role } from '@mean/auth';
-import { USERS_MOCK, MockUser } from '../../core/mock/users.mock';
-import { TENANTS_MOCK } from '../../core/mock/tenants.mock';
+import { USERS_MOCK, MockUser } from './users-list.model';
+import { TENANTS_MOCK } from '../../tenants/tenants-list/tenants-list.model';
 
 @Component({
   selector: 'app-users-list',

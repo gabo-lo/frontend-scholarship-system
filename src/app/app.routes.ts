@@ -26,7 +26,7 @@ export const routes: Routes = [
       {
         path: 'tenants',
         loadComponent: () =>
-          import('./tenants/tenants-list/tenants-list').then((m) => m.TenantsList),
+          import('./scholarship-system/tenants/tenants-list/tenants-list').then((m) => m.TenantsList),
         canActivate: [authGuard],
         data: {
           roles: ['Superadmin'],
@@ -36,7 +36,7 @@ export const routes: Routes = [
       {
         path: 'users',
         loadComponent: () =>
-          import('./users/users-list/users-list').then((m) => m.UsersList),
+          import('./scholarship-system/users/users-list/users-list').then((m) => m.UsersList),
         canActivate: [authGuard],
         data: {
           roles: ['Superadmin', 'Admin'],

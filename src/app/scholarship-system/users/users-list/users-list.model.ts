@@ -1,4 +1,4 @@
-import { Role } from '../auth/auth.model';
+import { Role } from '@mean/auth';
 
 export interface MockUser {
   id: string;

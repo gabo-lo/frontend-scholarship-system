@@ -9,7 +9,7 @@
     matBadgePosition="after"
     matBadgeColor="warn"
     matBadgeSize="small"
-    [matBadge]="notifications().length || null"
+    [matBadge]="items().length || null"
     aria-hidden="false"
   >
     notifications
@@ -18,13 +18,13 @@
 
 <mat-menu #menu="matMenu" class="notification-panel" xPosition="before">
   <div class="notification-panel-body">
-    @if (notifications().length === 0) {
+    @if (items().length === 0) {
       <div class="notification-empty-state">
         <mat-icon class="notification-empty-icon" aria-hidden="true">notifications_off</mat-icon>
         <span class="notification-empty">No hay notificaciones</span>
       </div>
     } @else {
-      @for (notification of notifications(); track notification) {
+      @for (notification of items(); track notification) {
         <div class="notification-item">
           <mat-icon class="notification-item-icon">{{ notification.icon || 'notifications' }}</mat-icon>
           <div class="notification-item-content">
@@ -39,7 +39,7 @@
     }
   </div>
 
-  @if (notifications().length > 0) {
+  @if (items().length > 0) {
     <button type="button" class="notification-panel-footer" (click)="viewAll.emit()">
       <span class="notification-panel-title">Todas las notificaciones</span>
     </button>
