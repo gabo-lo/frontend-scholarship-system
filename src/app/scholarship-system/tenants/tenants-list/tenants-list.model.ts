@@ -1,31 +1,28 @@
-export interface Tenant {
-  id: string;
-  name: string;
-  code: string;
-  active: boolean;
-  createdAt: string;
+import { TableColumn } from '@mean/shared';
+import { Tenant } from '../tenant.model';
+
+function formatDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+  return date.toLocaleDateString('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit' });
 }
 
-export const TENANTS_MOCK: Tenant[] = [
+export const TENANT_COLUMNS: TableColumn<Tenant>[] = [
+  { key: 'folio', label: 'Folio', type: 'text', bold: true },
+  { key: 'name', label: 'Nombre de la cafetería', type: 'text' },
+  { key: 'representative', label: 'Representante o jefe', type: 'text' },
   {
-    id: '1',
-    name: 'Cafetería Central',
-    code: 'CAF-001',
-    active: true,
-    createdAt: '2026-01-15T10:00:00Z',
+    key: 'active',
+    label: 'Estado',
+    type: 'status',
+    customRender: (tenant) => (tenant.active ? 'Activa' : 'Inactiva'),
   },
   {
-    id: '2',
-    name: 'Cafetería Norte',
-    code: 'CAF-002',
-    active: true,
-    createdAt: '2026-02-10T10:00:00Z',
-  },
-  {
-    id: '3',
-    name: 'Cafetería Sur',
-    code: 'CAF-003',
-    active: false,
-    createdAt: '2026-03-05T10:00:00Z',
+    key: 'createdAt',
+    label: 'Fecha de creación',
+    type: 'text',
+    customRender: (tenant) => formatDate(tenant.createdAt),
   },
 ];

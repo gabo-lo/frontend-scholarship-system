@@ -24,23 +24,27 @@ html {
   );
 
   //tema claro
-  --app-text-color: #000000;
+  --app-text-color: #333333;
   --app-button-text-color: #ffffff;
   --app-button-secondary-text-color: #000000;
   --app-button-secondary-color: #ffffff;
-  --app-border-color: #e0e0e0;
-  --app-background-color: #ffffff;
+  --app-border-color: #dee2e6;
+  --app-background-color: #f4f4f4;
   --app-surface-color: #ffffff;
   --app-sidenav-color: #1a2d48;
   --app-sidenav-text-color: #ffffff;
-  --app-button-color: #214d73;
+  --app-button-color: #730000;
+  --app-title-color: #730000;
+  --app-card-title-color: #730000;
+  --app-header-icon-bg: #e9ecef;
+  --app-field-icon-bg: #e9ecef;
   --app-text-step-header: #333333;
   --app-text-step-header-description: #666666;
   --app-text-muted-color: #8c8c8c;
-  --app-table-text-color: rgba(0, 0, 0, 0.6);
-  --app-table-text-bold-color: #000000;
+  --app-table-text-color: #333333;
+  --app-table-text-bold-color: #333333;
   --app-background-color-header: #f5f5f5;
-  --app-active-menu-item-background: rgba(25, 118, 210, 0.24);
+  --app-active-menu-item-background: rgba(115, 0, 0, 0.14);
 
   // Status badge colors - Light theme
   --app-status-active-bg: #d4f4dd;
@@ -91,6 +95,10 @@ html.dark-theme {
   --app-sidenav-color: #000000;
   --app-sidenav-text-color: #ffffff;
   --app-button-color: #214d73;
+  --app-title-color: #1976d2;
+  --app-card-title-color: var(--mat-sys-on-surface);
+  --app-header-icon-bg: #353535;
+  --app-field-icon-bg: transparent;
   --app-text-step-header: #ffffff;
   --app-text-step-header-description: #cccccc;
   --app-text-muted-color: #9e9e9e;
@@ -166,6 +174,77 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+// Paleta de marca — solo tema claro.
+// Debe ir después del tema de Material para sobreescribir sus tokens.
+html:not(.dark-theme) {
+  --mat-sys-primary: #730000;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #f4dede;
+  --mat-sys-on-primary-container: #3b0000;
+
+  --mat-sys-surface: #ffffff;
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: #f8f9fa;
+  --mat-sys-surface-container: #f4f4f4;
+  --mat-sys-surface-container-high: #e9ecef;
+  --mat-sys-surface-container-highest: #dee2e6;
+
+  --mat-sys-on-surface: #333333;
+  --mat-sys-on-surface-variant: #5f5f5f;
+  --mat-sys-outline: #dee2e6;
+  --mat-sys-outline-variant: #dee2e6;
+
+  @include mat.form-field-overrides(
+    (
+      outlined-outline-color: #dee2e6,
+      outlined-hover-outline-color: #c8cdd2,
+      outlined-focus-outline-color: #730000,
+      outlined-input-text-color: #333333,
+      outlined-label-text-color: #333333,
+      outlined-hover-label-text-color: #333333,
+      outlined-focus-label-text-color: #730000,
+      outlined-caret-color: #730000,
+    )
+  );
+
+  body {
+    background-color: var(--app-background-color);
+  }
+
+  .mat-mdc-card {
+    background-color: var(--app-surface-color);
+  }
+
+  .mat-mdc-card-title {
+    color: var(--app-card-title-color);
+  }
+
+  .mat-mdc-card-subtitle {
+    color: var(--app-text-muted-color);
+  }
+
+  .mat-mdc-form-field {
+    .mat-mdc-form-field-icon-prefix > .mat-icon {
+      background-color: var(--app-field-icon-bg);
+      border-radius: 8px;
+      padding: 4px;
+      box-sizing: content-box;
+    }
+
+    .mat-mdc-form-field-icon-suffix .mat-mdc-icon-button {
+      background-color: var(--app-field-icon-bg);
+      border-radius: 8px;
+    }
+  }
+
+  .kpi-icon {
+    background-color: var(--app-field-icon-bg);
+    border-radius: 8px;
+    padding: 6px;
+    box-sizing: content-box;
+  }
+}
+
 .sidenav .mat-expansion-panel {
   --mat-expansion-header-indicator-color: var(--app-sidenav-text-color);
 }
@@ -231,6 +310,4 @@ body {
       container-shape: 6px,
     )
   );
-
-
 }

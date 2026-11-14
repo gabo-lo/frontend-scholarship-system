@@ -1,9 +1,12 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, signal, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { PageHeader, Table, TableColumn, TableAction, ToastService } from '@mean/shared';
-import { TENANTS_MOCK, Tenant } from './tenants-list.model';
+import { Router } from '@angular/router';
+import { PageHeader, Table, TableAction, TableColumn, ToastService } from '@mean/shared';
+import { Tenant } from '../tenant.model';
+import { TenantSvc } from '../tenant-service';
+import { TENANT_COLUMNS } from './tenants-list.model';
 
 @Component({
   selector: 'app-tenants-list',
@@ -12,18 +15,15 @@ import { TENANTS_MOCK, Tenant } from './tenants-list.model';
   styleUrl: './tenants-list.scss',
 })
 export class TenantsList implements OnInit {
-  private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
+  private readonly tenantSvc = inject(TenantSvc);
   private readonly toastService = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly loading = signal(false);
-  readonly tenants = signal<Tenant[]>([]);
+  readonly tenants = this.tenantSvc.tenants;
 
-  readonly columns: TableColumn<Tenant>[] = [
-    { key: 'name', label: 'Nombre Comercial', type: 'text', bold: true },
-    { key: 'code', label: 'Código', type: 'text' },
-    { key: 'active', label: 'Estado', type: 'status' },
-    { key: 'createdAt', label: 'Fecha de Creación', type: 'date' },
-  ];
+  readonly columns: TableColumn<Tenant>[] = TENANT_COLUMNS;
 
   readonly actions: TableAction<Tenant>[] = [
     {
@@ -46,23 +46,33 @@ export class TenantsList implements OnInit {
 
   private loadTenants(): void {
     this.loading.set(true);
-    setTimeout(() => {
-      this.tenants.set(TENANTS_MOCK);
-      this.loading.set(false);
-    }, 400);
+    this.tenantSvc
+      .fetchAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.loading.set(false),
+        error: () => {
+          this.loading.set(false);
+          this.toastService.error('No se pudieron cargar las cafeterías', 'Intenta de nuevo.');
+        },
+      });
   }
 
   protected newTenant(): void {
-    this.toastService.info('Modo mock', 'Funcionalidad de alta de cafetería (TODO: conectar con backend)');
+    void this.router.navigate(['/tenants/new']);
   }
 
   private editTenant(tenant: Tenant): void {
-    this.toastService.info('Modo mock', `Editar cafetería: ${tenant.name} (TODO: conectar con backend)`);
+    void this.router.navigate(['/tenants', tenant.id, 'edit']);
   }
 
   private toggleStatus(tenant: Tenant): void {
     const newStatus = !tenant.active;
+    this.tenantSvc.setActive(tenant.id, newStatus);
     const message = newStatus ? 'activada' : 'desactivada';
-    this.toastService.success('Estado actualizado', `Cafetería ${tenant.name} ${message} (mock)`);
+    this.toastService.success(
+      'Estado actualizado',
+      `Cafetería ${tenant.name} ${message} correctamente.`,
+    );
   }
 }

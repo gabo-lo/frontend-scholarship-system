@@ -6,7 +6,7 @@ export interface Notification {
 }
 
 export const MOCK_NOTIFICATIONS: Notification[] = [
-   {
+  {
     name: 'Luis Alberto Hernández Martínez',
     date: new Date('2026-10-23T09:00:00'),
     text: 'En riesgo por exceso de faltas (5/6). Alcanzará baja al completar 6 faltas.',
