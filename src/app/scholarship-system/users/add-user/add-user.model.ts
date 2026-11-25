@@ -29,6 +29,7 @@ export function buildUserFormFields(options: UserFormOptions): FormField[] {
       type: 'text',
       placeholder: 'Ej. jperez',
       required: true,
+      readonly: options.isEdit,
       maxLength: 30,
       validators: [Validators.pattern(USERNAME_PATTERN)],
       errorMessages: {

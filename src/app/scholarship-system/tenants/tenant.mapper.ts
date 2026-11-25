@@ -9,6 +9,10 @@ export function toCreateTenantRequest(value: Record<string, unknown>): CreateTen
     folio: text(value['folio']).toUpperCase(),
     name: text(value['name']),
     representative: text(value['representative']),
+    breakfastStart: text(value['breakfastStart']),
+    breakfastEnd: text(value['breakfastEnd']),
+    lunchStart: text(value['lunchStart']),
+    lunchEnd: text(value['lunchEnd']),
     active: Boolean(value['active']),
   };
 }

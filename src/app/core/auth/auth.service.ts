@@ -1,13 +1,17 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { ApiService } from '@mean/api';
+import { apiErrorMessage, isBackendUnavailable } from '@mean/helpers';
 import { Observable, of, throwError } from 'rxjs';
-import { delay, tap } from 'rxjs/operators';
+import { catchError, delay, map, tap } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
 import { AuthUser, LoginRequest, LoginResponse, Role } from './auth.model';
 import { AUTH_MOCK_USERS } from './auth.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly router = inject(Router);
+  private readonly api = inject(ApiService);
   private readonly tokenKey = 'scholarship_auth_token';
   private readonly userKey = 'scholarship_auth_user';
 
@@ -37,6 +41,23 @@ export class AuthService {
   }
 
   login(request: LoginRequest): Observable<LoginResponse> {
+    if (environment.useMockData) {
+      return this.loginWithMock(request);
+    }
+
+    return this.api.post<LoginResponse>('/auth/login', request).pipe(
+      map((response) => response.data),
+      tap((response) => this.persistSession(response)),
+      catchError((error: unknown) => {
+        if (isBackendUnavailable(error)) {
+          return this.loginWithMock(request);
+        }
+        return throwError(() => new Error(apiErrorMessage(error, 'Credenciales inválidas')));
+      }),
+    );
+  }
+
+  private loginWithMock(request: LoginRequest): Observable<LoginResponse> {
     const user = AUTH_MOCK_USERS.find(
       (u) =>
         (u.username === request.usernameOrEmail || u.email === request.usernameOrEmail) &&
@@ -62,13 +83,15 @@ export class AuthService {
 
     return of(response).pipe(
       delay(600),
-      tap((res) => {
-        sessionStorage.setItem(this.tokenKey, res.accessToken);
-        sessionStorage.setItem(this.userKey, JSON.stringify(res.user));
-        this._currentUser.set(res.user);
-        this._isAuthenticated.set(true);
-      }),
+      tap((res) => this.persistSession(res)),
     );
+  }
+
+  private persistSession(response: LoginResponse): void {
+    sessionStorage.setItem(this.tokenKey, response.accessToken);
+    sessionStorage.setItem(this.userKey, JSON.stringify(response.user));
+    this._currentUser.set(response.user);
+    this._isAuthenticated.set(true);
   }
 
   logout(): void {

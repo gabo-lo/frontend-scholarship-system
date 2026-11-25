@@ -55,9 +55,10 @@ export class AddUser implements AfterViewInit {
   protected readonly fields = computed(() => {
     const isSuperadmin = this.authService.hasRole('Superadmin');
     const currentUser = this.authService.currentUser();
-    const roleOptions = isSuperadmin
-      ? USER_ROLE_OPTIONS
-      : USER_ROLE_OPTIONS.filter((option) => option.value !== 'Superadmin');
+    const roleOptions =
+      isSuperadmin && this.isEdit()
+        ? USER_ROLE_OPTIONS
+        : USER_ROLE_OPTIONS.filter((option) => option.value !== 'Superadmin');
 
     return buildUserFormFields({
       isEdit: this.isEdit(),
@@ -72,6 +73,10 @@ export class AddUser implements AfterViewInit {
     const formBuilder = this.formBuilder();
     this.attachPasswordValidation(formBuilder);
     this.attachRoleChanges(formBuilder);
+
+    if (this.authService.hasRole('Superadmin')) {
+      this.loadTenants();
+    }
 
     if (this.isEdit()) {
       this.loadUser();
@@ -119,6 +124,13 @@ export class AddUser implements AfterViewInit {
         );
       },
     });
+  }
+
+  private loadTenants(): void {
+    this.tenantSvc
+      .fetchAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ error: () => undefined });
   }
 
   private loadUser(): void {

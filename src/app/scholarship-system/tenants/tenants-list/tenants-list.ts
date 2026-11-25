@@ -68,11 +68,23 @@ export class TenantsList implements OnInit {
 
   private toggleStatus(tenant: Tenant): void {
     const newStatus = !tenant.active;
-    this.tenantSvc.setActive(tenant.id, newStatus);
-    const message = newStatus ? 'activada' : 'desactivada';
-    this.toastService.success(
-      'Estado actualizado',
-      `Cafetería ${tenant.name} ${message} correctamente.`,
-    );
+    this.tenantSvc
+      .setActive(tenant.id, newStatus)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          const message = newStatus ? 'activada' : 'desactivada';
+          this.toastService.success(
+            'Estado actualizado',
+            `Cafetería ${tenant.name} ${message} correctamente.`,
+          );
+        },
+        error: (error: unknown) => {
+          this.toastService.error(
+            'No se pudo cambiar el estado',
+            error instanceof Error ? error.message : 'Intenta de nuevo.',
+          );
+        },
+      });
   }
 }

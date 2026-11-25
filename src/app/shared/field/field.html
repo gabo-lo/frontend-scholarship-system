@@ -213,6 +213,50 @@
         }
       </mat-form-field>
     }
+    @case ('time') {
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ field().label }}</mat-label>
+        <input
+          matInput
+          [readonly]="field().readonly ?? false"
+          type="time"
+          [formControlName]="field().name"
+          (input)="onInputChange($event)"
+        />
+        @if (
+          formGroup().get(field().name)?.hasError('required') &&
+          formGroup().get(field().name)?.touched
+        ) {
+          <mat-error>
+            {{
+              field().errorMessages?.['required'] || 'El campo ' + field().label + ' es requerido'
+            }}
+          </mat-error>
+        }
+        @if (
+          formGroup().get(field().name)?.hasError('pattern') &&
+          formGroup().get(field().name)?.touched
+        ) {
+          <mat-error>
+            {{
+              field().errorMessages?.['pattern'] ||
+                'El formato de ' + field().label + ' no es valido'
+            }}
+          </mat-error>
+        }
+        @if (
+          formGroup().get(field().name)?.hasError('mealTimeRange') &&
+          formGroup().get(field().name)?.touched
+        ) {
+          <mat-error>
+            {{
+              field().errorMessages?.['mealTimeRange'] ||
+                'La hora de fin debe ser posterior a la hora de inicio'
+            }}
+          </mat-error>
+        }
+      </mat-form-field>
+    }
     @case ('select') {
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>{{ field().label }}</mat-label>
@@ -240,5 +284,12 @@
     @default {
       <p>Tipo de campo no soportado: {{ field().type }}</p>
     }
+  }
+  @if (
+    formGroup().get(field().name)?.hasError('apiError') && formGroup().get(field().name)?.touched
+  ) {
+    <p class="mt-1 text-xs text-red-600">
+      {{ formGroup().get(field().name)?.getError('apiError') }}
+    </p>
   }
 </section>

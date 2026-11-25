@@ -9,7 +9,7 @@ export interface FormFieldOption {
 export interface FormField {
   name: string;
   label: string;
-  type: 'text' | 'number' | 'boolean' | 'date' | 'select' | 'email' | 'password';
+  type: 'text' | 'number' | 'boolean' | 'date' | 'time' | 'select' | 'email' | 'password';
   value?: FormFieldValue;
   placeholder?: string;
   required?: boolean;

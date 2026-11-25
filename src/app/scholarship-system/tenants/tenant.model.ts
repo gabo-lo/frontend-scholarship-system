@@ -3,6 +3,10 @@ export interface Tenant {
   folio: string;
   name: string;
   representative: string;
+  breakfastStart: string;
+  breakfastEnd: string;
+  lunchStart: string;
+  lunchEnd: string;
   active: boolean;
   createdAt: string;
 }
@@ -11,6 +15,10 @@ export interface CreateTenantRequest {
   folio: string;
   name: string;
   representative: string;
+  breakfastStart: string;
+  breakfastEnd: string;
+  lunchStart: string;
+  lunchEnd: string;
   active: boolean;
 }
 
@@ -22,6 +30,10 @@ export const TENANTS_MOCK: Tenant[] = [
     folio: 'CAF-001',
     name: 'Cafetería Central',
     representative: 'Laura Méndez',
+    breakfastStart: '07:00',
+    breakfastEnd: '10:00',
+    lunchStart: '13:00',
+    lunchEnd: '16:00',
     active: true,
     createdAt: '2026-01-15T10:00:00Z',
   },
@@ -30,6 +42,10 @@ export const TENANTS_MOCK: Tenant[] = [
     folio: 'CAF-002',
     name: 'Cafetería Norte',
     representative: 'Jorge Ramírez',
+    breakfastStart: '07:30',
+    breakfastEnd: '10:30',
+    lunchStart: '12:30',
+    lunchEnd: '15:30',
     active: true,
     createdAt: '2026-02-10T10:00:00Z',
   },
@@ -38,6 +54,10 @@ export const TENANTS_MOCK: Tenant[] = [
     folio: 'CAF-003',
     name: 'Cafetería Sur',
     representative: 'Ana Torres',
+    breakfastStart: '08:00',
+    breakfastEnd: '11:00',
+    lunchStart: '13:00',
+    lunchEnd: '16:00',
     active: false,
     createdAt: '2026-03-05T10:00:00Z',
   },

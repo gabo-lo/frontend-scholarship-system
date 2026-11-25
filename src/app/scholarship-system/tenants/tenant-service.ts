@@ -1,14 +1,14 @@
-import { computed, Service, signal } from '@angular/core';
-import { ApiResponse } from '@mean/api';
-import { createMockId } from '@mean/helpers';
+import { computed, inject, Service, signal } from '@angular/core';
+import { ApiResponse, ApiService } from '@mean/api';
+import { apiRequestError, createMockId, isBackendUnavailable } from '@mean/helpers';
 import { FormFieldOption } from '@mean/shared';
-import { delay, Observable, of, throwError } from 'rxjs';
+import { catchError, delay, Observable, of, tap, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { CreateTenantRequest, TENANTS_MOCK, Tenant, UpdateTenantRequest } from './tenant.model';
 
-// Mock service: keeps the API-shaped observables so it can be swapped for the
-// real backend (ApiService) without touching the components.
 @Service()
 export class TenantSvc {
+  private readonly api = inject(ApiService);
   private readonly _tenants = signal<Tenant[]>(TENANTS_MOCK.map((tenant) => ({ ...tenant })));
 
   readonly tenants = this._tenants.asReadonly();
@@ -17,51 +17,84 @@ export class TenantSvc {
   );
 
   fetchAll(): Observable<ApiResponse<Tenant[]>> {
-    return of({ data: this._tenants() }).pipe(delay(300));
+    if (environment.useMockData) {
+      return this.fetchAllMock();
+    }
+
+    return this.api.get<Tenant[]>('/tenants', { page: 1, pageSize: 100, sortBy: 'name:asc' }).pipe(
+      tap((response) => this._tenants.set(response.data ?? [])),
+      catchError((error: unknown) => {
+        if (isBackendUnavailable(error)) {
+          return this.fetchAllMock();
+        }
+        return throwError(() => apiRequestError(error, 'No se pudieron cargar las cafeterías'));
+      }),
+    );
   }
 
   fetchById(id: string): Observable<ApiResponse<Tenant>> {
-    const tenant = this.findById(id);
-    if (!tenant) {
-      return throwError(() => new Error('No se encontró la cafetería')).pipe(delay(300));
+    if (environment.useMockData) {
+      return this.fetchByIdMock(id);
     }
-    return of({ data: tenant }).pipe(delay(300));
+
+    return this.api.get<Tenant>(`/tenants/${id}`).pipe(
+      tap((response) => this.upsertLocal(response.data)),
+      catchError((error: unknown) => {
+        if (isBackendUnavailable(error)) {
+          return this.fetchByIdMock(id);
+        }
+        return throwError(() => apiRequestError(error, 'No se encontró la cafetería'));
+      }),
+    );
   }
 
   create(request: CreateTenantRequest): Observable<ApiResponse<Tenant>> {
-    if (this.isDuplicateFolio(request.folio)) {
-      return throwError(() => new Error('Ya existe una cafetería con ese folio')).pipe(delay(300));
+    if (environment.useMockData) {
+      return this.createMock(request);
     }
 
-    const tenant: Tenant = {
-      ...request,
-      id: createMockId(),
-      createdAt: new Date().toISOString(),
-    };
-
-    this._tenants.update((tenants) => [...tenants, tenant]);
-    return of({ data: tenant }).pipe(delay(400));
+    return this.api.post<Tenant>('/tenants', request).pipe(
+      tap((response) => this.upsertLocal(response.data)),
+      catchError((error: unknown) => {
+        if (isBackendUnavailable(error)) {
+          return this.createMock(request);
+        }
+        return throwError(() => apiRequestError(error, 'No se pudo crear la cafetería'));
+      }),
+    );
   }
 
   update(id: string, request: UpdateTenantRequest): Observable<ApiResponse<Tenant>> {
-    const existing = this.findById(id);
-    if (!existing) {
-      return throwError(() => new Error('No se encontró la cafetería')).pipe(delay(300));
-    }
-    if (this.isDuplicateFolio(request.folio, id)) {
-      return throwError(() => new Error('Ya existe una cafetería con ese folio')).pipe(delay(300));
+    if (environment.useMockData) {
+      return this.updateMock(id, request);
     }
 
-    const updated: Tenant = { ...existing, ...request };
-    this._tenants.update((tenants) =>
-      tenants.map((tenant) => (tenant.id === id ? updated : tenant)),
+    return this.api.put<Tenant>(`/tenants/${id}`, request).pipe(
+      tap((response) => this.upsertLocal(response.data)),
+      catchError((error: unknown) => {
+        if (isBackendUnavailable(error)) {
+          return this.updateMock(id, request);
+        }
+        return throwError(() => apiRequestError(error, 'No se pudo actualizar la cafetería'));
+      }),
     );
-    return of({ data: updated }).pipe(delay(400));
   }
 
-  setActive(id: string, active: boolean): void {
-    this._tenants.update((tenants) =>
-      tenants.map((tenant) => (tenant.id === id ? { ...tenant, active } : tenant)),
+  setActive(id: string, active: boolean): Observable<ApiResponse<Tenant>> {
+    if (environment.useMockData) {
+      return this.setActiveMock(id, active);
+    }
+
+    return this.api.patch<Tenant>(`/tenants/${id}/status`, { active }).pipe(
+      tap((response) => this.upsertLocal(response.data)),
+      catchError((error: unknown) => {
+        if (isBackendUnavailable(error)) {
+          return this.setActiveMock(id, active);
+        }
+        return throwError(() =>
+          apiRequestError(error, 'No se pudo cambiar el estado de la cafetería'),
+        );
+      }),
     );
   }
 
@@ -76,10 +109,79 @@ export class TenantSvc {
     return this.findById(id)?.name;
   }
 
-  private isDuplicateFolio(folio: string, currentId?: string): boolean {
-    const normalized = folio.trim().toLowerCase();
+  private fetchAllMock(): Observable<ApiResponse<Tenant[]>> {
+    return of({ data: this._tenants() }).pipe(delay(300));
+  }
+
+  private fetchByIdMock(id: string): Observable<ApiResponse<Tenant>> {
+    const tenant = this.findById(id);
+    if (!tenant) {
+      return throwError(() => new Error('No se encontró la cafetería')).pipe(delay(300));
+    }
+    return of({ data: tenant }).pipe(delay(300));
+  }
+
+  private createMock(request: CreateTenantRequest): Observable<ApiResponse<Tenant>> {
+    if (this.isDuplicate(request.folio, request.name)) {
+      return throwError(() => new Error('Ya existe una cafetería con ese folio o nombre')).pipe(
+        delay(300),
+      );
+    }
+
+    const tenant: Tenant = {
+      ...request,
+      id: createMockId(),
+      createdAt: new Date().toISOString(),
+    };
+
+    this._tenants.update((tenants) => [...tenants, tenant]);
+    return of({ data: tenant }).pipe(delay(400));
+  }
+
+  private updateMock(id: string, request: UpdateTenantRequest): Observable<ApiResponse<Tenant>> {
+    const existing = this.findById(id);
+    if (!existing) {
+      return throwError(() => new Error('No se encontró la cafetería')).pipe(delay(300));
+    }
+    if (this.isDuplicate(request.folio, request.name, id)) {
+      return throwError(() => new Error('Ya existe una cafetería con ese folio o nombre')).pipe(
+        delay(300),
+      );
+    }
+
+    const updated: Tenant = { ...existing, ...request };
+    this.upsertLocal(updated);
+    return of({ data: updated }).pipe(delay(400));
+  }
+
+  private setActiveMock(id: string, active: boolean): Observable<ApiResponse<Tenant>> {
+    const tenant = this.findById(id);
+    if (!tenant) {
+      return throwError(() => new Error('No se encontró la cafetería')).pipe(delay(300));
+    }
+
+    const updated: Tenant = { ...tenant, active };
+    this.upsertLocal(updated);
+    return of({ data: updated }).pipe(delay(300));
+  }
+
+  private upsertLocal(tenant: Tenant): void {
+    this._tenants.update((tenants) => {
+      const exists = tenants.some((item) => item.id === tenant.id);
+      return exists
+        ? tenants.map((item) => (item.id === tenant.id ? tenant : item))
+        : [...tenants, tenant];
+    });
+  }
+
+  private isDuplicate(folio: string, name: string, currentId?: string): boolean {
+    const normalizedFolio = folio.trim().toLowerCase();
+    const normalizedName = name.trim().toLowerCase();
     return this._tenants().some(
-      (tenant) => tenant.id !== currentId && tenant.folio.toLowerCase() === normalized,
+      (tenant) =>
+        tenant.id !== currentId &&
+        (tenant.folio.toLowerCase() === normalizedFolio ||
+          tenant.name.toLowerCase() === normalizedName),
     );
   }
 }

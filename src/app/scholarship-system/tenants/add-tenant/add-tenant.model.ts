@@ -1,9 +1,27 @@
-import { Validators } from '@angular/forms';
+import { AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { FormField } from '@mean/shared';
 
 export const TENANT_FOLIO_PATTERN = /^[A-Z0-9][A-Z0-9-]{2,19}$/i;
 export const TENANT_NAME_PATTERN = /^[\p{L}\p{N}\s.'&,-]{3,120}$/u;
 export const TENANT_REPRESENTATIVE_PATTERN = /^[\p{L}\s.'-]{3,120}$/u;
+export const TENANT_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+export const TENANT_END_BEFORE_START_MESSAGE =
+  'La hora de fin debe ser posterior a la hora de inicio';
+
+export function mealEndAfterStart(startName: string): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const start = control.parent?.get(startName)?.value;
+    if (
+      typeof start !== 'string' ||
+      !start ||
+      typeof control.value !== 'string' ||
+      !control.value
+    ) {
+      return null;
+    }
+    return control.value <= start ? { mealTimeRange: TENANT_END_BEFORE_START_MESSAGE } : null;
+  };
+}
 
 export const TENANT_FORM_FIELDS: FormField[] = [
   {
@@ -47,6 +65,60 @@ export const TENANT_FORM_FIELDS: FormField[] = [
       pattern: 'El nombre solo admite letras, espacios, puntos y guiones',
     },
     grids: 'col-span-12 md:col-span-8',
+  },
+  {
+    name: 'breakfastStart',
+    label: 'Inicio de desayuno',
+    type: 'time',
+    required: true,
+    value: '07:00',
+    validators: [Validators.pattern(TENANT_TIME_PATTERN)],
+    errorMessages: {
+      required: 'La hora de inicio de desayuno es obligatoria',
+      pattern: 'Ingresa la hora en formato HH:MM',
+    },
+    grids: 'col-span-12 md:col-span-3',
+  },
+  {
+    name: 'breakfastEnd',
+    label: 'Fin de desayuno',
+    type: 'time',
+    required: true,
+    value: '10:00',
+    validators: [Validators.pattern(TENANT_TIME_PATTERN), mealEndAfterStart('breakfastStart')],
+    errorMessages: {
+      required: 'La hora de fin de desayuno es obligatoria',
+      pattern: 'Ingresa la hora en formato HH:MM',
+      mealTimeRange: TENANT_END_BEFORE_START_MESSAGE,
+    },
+    grids: 'col-span-12 md:col-span-3',
+  },
+  {
+    name: 'lunchStart',
+    label: 'Inicio de comida',
+    type: 'time',
+    required: true,
+    value: '13:00',
+    validators: [Validators.pattern(TENANT_TIME_PATTERN)],
+    errorMessages: {
+      required: 'La hora de inicio de comida es obligatoria',
+      pattern: 'Ingresa la hora en formato HH:MM',
+    },
+    grids: 'col-span-12 md:col-span-3',
+  },
+  {
+    name: 'lunchEnd',
+    label: 'Fin de comida',
+    type: 'time',
+    required: true,
+    value: '16:00',
+    validators: [Validators.pattern(TENANT_TIME_PATTERN), mealEndAfterStart('lunchStart')],
+    errorMessages: {
+      required: 'La hora de fin de comida es obligatoria',
+      pattern: 'Ingresa la hora en formato HH:MM',
+      mealTimeRange: TENANT_END_BEFORE_START_MESSAGE,
+    },
+    grids: 'col-span-12 md:col-span-3',
   },
   {
     name: 'active',

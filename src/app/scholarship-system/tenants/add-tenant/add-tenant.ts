@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
+import { apiFieldErrors } from '@mean/helpers';
 import { FormBuilder, PageHeader, ToastService } from '@mean/shared';
 import { TENANT_FORM_FIELDS } from './add-tenant.model';
 import { TenantSvc } from '../tenant-service';
@@ -53,9 +54,25 @@ export class AddTenant implements AfterViewInit {
   protected readonly fields = TENANT_FORM_FIELDS;
 
   ngAfterViewInit(): void {
+    this.watchMealStartChanges();
     if (this.isEdit()) {
       this.loadTenant();
     }
+  }
+
+  private watchMealStartChanges(): void {
+    const formGroup = this.formBuilder().formGroup;
+    const mealWindows = [
+      { start: 'breakfastStart', end: 'breakfastEnd' },
+      { start: 'lunchStart', end: 'lunchEnd' },
+    ];
+
+    mealWindows.forEach(({ start, end }) => {
+      formGroup
+        .get(start)
+        ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => formGroup.get(end)?.updateValueAndValidity());
+    });
   }
 
   protected submitForm(): void {
@@ -72,6 +89,7 @@ export class AddTenant implements AfterViewInit {
   }
 
   protected saveTenant(value: unknown): void {
+    this.clearApiErrors();
     const raw = value as Record<string, unknown>;
     const id = this.id();
     const operation =
@@ -90,11 +108,36 @@ export class AddTenant implements AfterViewInit {
         void this.router.navigate(['/tenants']);
       },
       error: (error: unknown) => {
+        this.applyFieldErrors(error);
         this.toastService.error(
           this.isEdit() ? 'No se pudo actualizar la cafetería' : 'No se pudo crear la cafetería',
           error instanceof Error ? error.message : 'Intenta de nuevo.',
         );
       },
+    });
+  }
+
+  private applyFieldErrors(error: unknown): void {
+    const formGroup = this.formBuilder().formGroup;
+    Object.entries(apiFieldErrors(error)).forEach(([name, message]) => {
+      const control = formGroup.get(name);
+      if (!control) {
+        return;
+      }
+      control.setErrors({ ...(control.errors ?? {}), apiError: message });
+      control.markAsTouched();
+    });
+  }
+
+  private clearApiErrors(): void {
+    const formGroup = this.formBuilder().formGroup;
+    Object.values(formGroup.controls).forEach((control) => {
+      if (!control.hasError('apiError')) {
+        return;
+      }
+      const errors = { ...(control.errors ?? {}) };
+      delete errors['apiError'];
+      control.setErrors(Object.keys(errors).length > 0 ? errors : null);
     });
   }
 
@@ -124,6 +167,10 @@ export class AddTenant implements AfterViewInit {
       folio: tenant.folio,
       name: tenant.name,
       representative: tenant.representative,
+      breakfastStart: tenant.breakfastStart,
+      breakfastEnd: tenant.breakfastEnd,
+      lunchStart: tenant.lunchStart,
+      lunchEnd: tenant.lunchEnd,
       active: tenant.active,
     });
   }

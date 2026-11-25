@@ -73,6 +73,16 @@ export class UsersList implements OnInit {
 
   ngOnInit(): void {
     this.loadUsers();
+    if (this.isSuperadmin()) {
+      this.loadTenants();
+    }
+  }
+
+  private loadTenants(): void {
+    this.tenantSvc
+      .fetchAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ error: () => undefined });
   }
 
   private loadUsers(): void {
