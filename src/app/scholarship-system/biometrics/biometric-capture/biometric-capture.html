@@ -1,0 +1,79 @@
+<section class="capture-panel" aria-label="Captura de rostro">
+  <div class="camera-stage" [class.is-ready]="isStatusActive(faceStatus())">
+    <video #video class="camera-video" autoplay playsinline muted></video>
+    <canvas #overlay class="camera-overlay-canvas"></canvas>
+    <canvas #canvas class="camera-canvas"></canvas>
+
+    @if (!cameraActive()) {
+      <div class="camera-overlay">
+        <mat-icon>videocam_front</mat-icon>
+        @if (ready()) {
+          <p>Captura completada. Puedes repetirla si lo necesitas.</p>
+        } @else {
+          <p>Coloca tu rostro en el centro y mantén la mirada hacia la cámara.</p>
+        }
+        <button mat-flat-button color="primary" [disabled]="starting()" (click)="start()">
+          <mat-icon>{{ ready() ? 'restart_alt' : 'camera' }}</mat-icon>
+          {{ starting() ? 'Activando cámara…' : ready() ? 'Repetir captura' : 'Iniciar captura' }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <div
+    class="capture-status"
+    [class.is-ready]="faceCentered()"
+    [class.is-warning]="faceStatus() === 'off-center' || faceStatus() === 'no-face'"
+    [class.is-error]="faceStatus() === 'error'"
+    aria-live="polite"
+  >
+    <mat-icon>{{ statusIcon(faceStatus()) }}</mat-icon>
+    <span>{{ statusLabels[faceStatus()] }}</span>
+    @if (faceStatus() === 'error') {
+      <button mat-button type="button" (click)="start()">Reintentar</button>
+    }
+  </div>
+
+  @if (cameraActive() || capturedCount() > 0) {
+    <div class="frame-progress">
+      @for (slot of frameSlots; track slot) {
+        <span class="frame-dot" [class.is-done]="slot <= capturedCount()">
+          {{ slot <= capturedCount() ? '✓' : slot }}
+        </span>
+      }
+    </div>
+  }
+
+  @if (capturedCount() > 0 && !ready()) {
+    <mat-progress-bar
+      class="capture-bar"
+      mode="determinate"
+      [value]="(capturedCount() / requiredFrames()) * 100"
+    />
+  }
+
+  @if (previews().length > 0) {
+    <div class="preview-list">
+      @for (preview of previews(); track preview; let index = $index) {
+        <div class="preview-item">
+          <img [src]="preview" [alt]="'Frame ' + (index + 1)" />
+          <span>{{ index + 1 }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  @if (ready()) {
+    <p class="capture-ready">
+      <mat-icon>check_circle</mat-icon>
+      Los {{ requiredFrames() }} frames están listos para enviar.
+    </p>
+  }
+
+  @if (cameraActive() || previews().length > 0) {
+    <button mat-stroked-button type="button" (click)="reset()">
+      <mat-icon>delete</mat-icon>
+      Descartar captura
+    </button>
+  }
+</section>

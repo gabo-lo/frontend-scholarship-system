@@ -1,0 +1,192 @@
+.capture-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.camera-stage {
+  position: relative;
+  width: min(100%, 480px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid var(--app-border, #c7c7c7);
+  border-radius: 12px;
+  background: #000;
+  transition: border-color 0.2s ease;
+
+  &.is-ready {
+    border-color: #2e7d32;
+  }
+}
+
+.camera-video,
+.camera-overlay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.camera-overlay-canvas {
+  pointer-events: none;
+}
+
+.camera-canvas {
+  display: none;
+}
+
+.camera-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  background: color-mix(in srgb, var(--mat-sys-surface) 92%, transparent);
+
+  mat-icon {
+    font-size: 44px;
+    width: 44px;
+    height: 44px;
+    color: var(--mat-sys-primary);
+  }
+
+  p {
+    max-width: 320px;
+    margin: 0;
+    font: var(--mat-sys-body-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.capture-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container);
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &.is-ready {
+    color: #2e7d32;
+    background: rgb(46 125 50 / 12%);
+  }
+
+  &.is-warning {
+    color: #b26a00;
+    background: rgb(178 106 0 / 12%);
+  }
+
+  &.is-error {
+    color: #c62828;
+    background: rgb(198 40 40 / 12%);
+  }
+}
+
+.frame-progress {
+  display: flex;
+  gap: 8px;
+}
+
+.frame-dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--app-border, #c7c7c7);
+  border-radius: 50%;
+  font-size: 12px;
+  color: var(--mat-sys-on-surface-variant);
+
+  &.is-done {
+    border-color: #2e7d32;
+    background: #2e7d32;
+    color: #fff;
+  }
+}
+
+.capture-bar {
+  width: min(100%, 480px);
+}
+
+.preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.preview-item {
+  position: relative;
+  width: 76px;
+  height: 58px;
+  overflow: hidden;
+  border: 1px solid var(--app-border, #c7c7c7);
+  border-radius: 8px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  span {
+    position: absolute;
+    right: 4px;
+    bottom: 2px;
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: #fff;
+    background: rgb(0 0 0 / 55%);
+  }
+}
+
+.capture-ready {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: var(--mat-sys-body-small);
+  color: #2e7d32;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+:host-context(html.dark-theme) {
+  .camera-stage.is-ready,
+  .frame-dot.is-done {
+    border-color: #81c784;
+  }
+
+  .frame-dot.is-done {
+    background: #2e7d32;
+  }
+
+  .capture-status.is-ready {
+    color: #81c784;
+  }
+
+  .capture-ready {
+    color: #81c784;
+  }
+}

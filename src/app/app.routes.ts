@@ -157,6 +157,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./scholarship-system/benefits/benefits').then((m) => m.Benefits),
       },
+      {
+        path: 'biometrics',
+        canActivate: [authGuard],
+        data: {
+          roles: ['Superadmin', 'Admin', 'Checker'],
+          breadcrumb: 'Biometría facial',
+        },
+        loadComponent: () =>
+          import('./scholarship-system/biometrics/biometrics').then((m) => m.Biometrics),
+      },
     ],
   },
   {

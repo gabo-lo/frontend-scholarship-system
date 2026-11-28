@@ -21,6 +21,10 @@ export class ApiService {
     return this.http.post<ApiResponse<T>>(this.url(path), body);
   }
 
+  postFormData<T>(path: string, body: FormData): Observable<ApiResponse<T>> {
+    return this.http.post<ApiResponse<T>>(this.url(path), body);
+  }
+
   put<T>(path: string, body: unknown): Observable<ApiResponse<T>> {
     return this.http.put<ApiResponse<T>>(this.url(path), body);
   }

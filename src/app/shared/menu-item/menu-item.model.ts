@@ -40,4 +40,10 @@ export const MenuItems: MenuItem[] = [
     route: '/benefits',
     roles: ['Superadmin', 'Admin', 'Checker'],
   },
+  {
+    title: 'Biometría facial',
+    icon: 'fingerprint',
+    route: '/biometrics',
+    roles: ['Superadmin', 'Admin', 'Checker'],
+  },
 ];

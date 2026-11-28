@@ -42,24 +42,40 @@ export class StudentsList implements OnInit {
 
   readonly columns: TableColumn<Student>[] = STUDENT_COLUMNS;
 
-  readonly actions = computed<TableAction<Student>[]>(() =>
-    this.canManage()
-      ? [
-          {
-            icon: 'edit',
-            tooltip: 'Editar',
-            color: 'primary',
-            action: (row) => this.editStudent(row),
-          },
-          {
-            icon: 'toggle_on',
-            tooltip: 'Cambiar estado',
-            color: 'accent',
-            action: (row) => this.toggleStatus(row),
-          },
-        ]
-      : [],
-  );
+  readonly actions = computed<TableAction<Student>[]>(() => {
+    const verify: TableAction<Student> = {
+      icon: 'face',
+      tooltip: 'Verificar rostro',
+      color: 'accent',
+      action: (row) => this.openBiometrics(row, 'verify'),
+    };
+
+    if (!this.canManage()) {
+      return [verify];
+    }
+
+    return [
+      {
+        icon: 'fingerprint',
+        tooltip: 'Inscribir rostro',
+        color: 'primary',
+        action: (row) => this.openBiometrics(row, 'enroll'),
+      },
+      verify,
+      {
+        icon: 'edit',
+        tooltip: 'Editar',
+        color: 'primary',
+        action: (row) => this.editStudent(row),
+      },
+      {
+        icon: 'toggle_on',
+        tooltip: 'Cambiar estado',
+        color: 'accent',
+        action: (row) => this.toggleStatus(row),
+      },
+    ];
+  });
 
   ngOnInit(): void {
     this.loadStudents();
@@ -91,6 +107,12 @@ export class StudentsList implements OnInit {
 
   private editStudent(student: Student): void {
     void this.router.navigate(['/students', student.id, 'edit']);
+  }
+
+  private openBiometrics(student: Student, tab: 'enroll' | 'verify'): void {
+    void this.router.navigate(['/biometrics'], {
+      queryParams: { studentId: student.id, tab },
+    });
   }
 
   private toggleStatus(student: Student): void {
