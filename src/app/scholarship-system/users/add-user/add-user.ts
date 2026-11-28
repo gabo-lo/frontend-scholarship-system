@@ -12,6 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { AuthService, Role } from '@mean/auth';
+import { apiFieldErrors } from '@mean/helpers';
 import { FormBuilder, PageHeader, ToastService } from '@mean/shared';
 import { USER_ROLE_OPTIONS, User } from '../user.model';
 import { UserSvc } from '../user-service';
@@ -100,6 +101,7 @@ export class AddUser implements AfterViewInit {
   }
 
   protected saveUser(value: unknown): void {
+    this.clearApiErrors();
     const raw = value as Record<string, unknown>;
     const id = this.id();
     const operation =
@@ -118,11 +120,36 @@ export class AddUser implements AfterViewInit {
         void this.router.navigate(['/users']);
       },
       error: (error: unknown) => {
+        this.applyFieldErrors(error);
         this.toastService.error(
           this.isEdit() ? 'No se pudo actualizar el usuario' : 'No se pudo crear el usuario',
           error instanceof Error ? error.message : 'Intenta de nuevo.',
         );
       },
+    });
+  }
+
+  private applyFieldErrors(error: unknown): void {
+    const formGroup = this.formBuilder().formGroup;
+    Object.entries(apiFieldErrors(error)).forEach(([name, message]) => {
+      const control = formGroup.get(name);
+      if (!control) {
+        return;
+      }
+      control.setErrors({ ...(control.errors ?? {}), apiError: message });
+      control.markAsTouched();
+    });
+  }
+
+  private clearApiErrors(): void {
+    const formGroup = this.formBuilder().formGroup;
+    Object.values(formGroup.controls).forEach((control) => {
+      if (!control.hasError('apiError')) {
+        return;
+      }
+      const errors = { ...(control.errors ?? {}) };
+      delete errors['apiError'];
+      control.setErrors(Object.keys(errors).length > 0 ? errors : null);
     });
   }
 

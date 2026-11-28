@@ -171,6 +171,8 @@ export class AddTenant implements AfterViewInit {
       breakfastEnd: tenant.breakfastEnd,
       lunchStart: tenant.lunchStart,
       lunchEnd: tenant.lunchEnd,
+      capacity: tenant.capacity,
+      timezone: tenant.timezone,
       active: tenant.active,
     });
   }

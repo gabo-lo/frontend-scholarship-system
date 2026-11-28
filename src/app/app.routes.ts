@@ -100,6 +100,63 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'students',
+        canActivate: [authGuard],
+        data: {
+          roles: ['Superadmin', 'Admin', 'Checker'],
+        },
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./scholarship-system/students/students-list/students-list').then(
+                (m) => m.StudentsList,
+              ),
+            data: {
+              breadcrumb: 'Estudiantes',
+            },
+          },
+          {
+            path: 'new',
+            canActivate: [authGuard],
+            data: {
+              roles: ['Superadmin', 'Admin'],
+              breadcrumb: 'Nuevo estudiante',
+              breadcrumbParent: 'Estudiantes',
+              breadcrumbParentUrl: '/students',
+            },
+            loadComponent: () =>
+              import('./scholarship-system/students/add-student/add-student').then(
+                (m) => m.AddStudent,
+              ),
+          },
+          {
+            path: ':id/edit',
+            canActivate: [authGuard],
+            data: {
+              roles: ['Superadmin', 'Admin'],
+              breadcrumb: 'Editar estudiante',
+              breadcrumbParent: 'Estudiantes',
+              breadcrumbParentUrl: '/students',
+            },
+            loadComponent: () =>
+              import('./scholarship-system/students/add-student/add-student').then(
+                (m) => m.AddStudent,
+              ),
+          },
+        ],
+      },
+      {
+        path: 'benefits',
+        canActivate: [authGuard],
+        data: {
+          roles: ['Superadmin', 'Admin', 'Checker'],
+          breadcrumb: 'Beca alimentaria',
+        },
+        loadComponent: () =>
+          import('./scholarship-system/benefits/benefits').then((m) => m.Benefits),
+      },
     ],
   },
   {

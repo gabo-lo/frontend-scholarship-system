@@ -69,6 +69,12 @@ export class UsersList implements OnInit {
       color: 'primary',
       action: (row) => this.editUser(row),
     },
+    {
+      icon: 'toggle_on',
+      tooltip: 'Cambiar estado',
+      color: 'accent',
+      action: (row) => this.toggleStatus(row),
+    },
   ]);
 
   ngOnInit(): void {
@@ -115,5 +121,35 @@ export class UsersList implements OnInit {
       return;
     }
     void this.router.navigate(['/users', user.id, 'edit']);
+  }
+
+  private toggleStatus(user: User): void {
+    if (!this.isSuperadmin() && user.role === 'Superadmin') {
+      this.toastService.warning(
+        'Acción no permitida',
+        'Solo un superadministrador puede cambiar el estado de otro superadministrador',
+      );
+      return;
+    }
+
+    const active = !user.active;
+    this.userSvc
+      .setActive(user.id, active)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          const message = active ? 'activado' : 'desactivado';
+          this.toastService.success(
+            'Estado actualizado',
+            `Usuario ${user.username} ${message} correctamente.`,
+          );
+        },
+        error: (error: unknown) => {
+          this.toastService.error(
+            'No se pudo cambiar el estado',
+            error instanceof Error ? error.message : 'Intenta de nuevo.',
+          );
+        },
+      });
   }
 }

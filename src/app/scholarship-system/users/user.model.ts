@@ -16,8 +16,8 @@ export interface User {
   username: string;
   fullName: string;
   role: Role;
-  tenantId?: string;
-  tenantName?: string;
+  tenantId?: string | null;
+  tenantName?: string | null;
   phone: string;
   email: string;
   active: boolean;
@@ -29,13 +29,15 @@ export interface CreateUserRequest {
   password: string;
   role: Role;
   fullName: string;
-  tenantId?: string;
+  tenantId?: string | null;
   phone: string;
   email: string;
   active: boolean;
 }
 
-export type UpdateUserRequest = Omit<CreateUserRequest, 'password'> & { password?: string };
+export type UpdateUserRequest = Omit<CreateUserRequest, 'password'> & {
+  password?: string | null;
+};
 
 export const USERS_MOCK: User[] = [
   {

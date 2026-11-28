@@ -1,0 +1,26 @@
+<app-page-header [title]="title()" [icon]="icon()" [showBackButton]="true" />
+
+<main aria-label="Formulario de estudiante">
+  <div class="step-header">
+    <h2>{{ stepTitle() }}</h2>
+    <p class="step-description">{{ stepDescription() }}</p>
+  </div>
+
+  <app-form-builder
+    #formBuilder
+    [fields]="fields()"
+    [showButtons]="false"
+    (formSubmit)="saveStudent($event)"
+  />
+
+  <div class="form-actions flex justify-end gap-4">
+    <button type="button" mat-button (click)="cancel()">
+      <mat-icon>close</mat-icon>
+      Cancelar
+    </button>
+    <button type="button" mat-flat-button color="primary" (click)="submitForm()">
+      <mat-icon>save</mat-icon>
+      {{ saveLabel() }}
+    </button>
+  </div>
+</main>

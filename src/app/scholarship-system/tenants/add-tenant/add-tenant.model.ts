@@ -1,5 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { FormField } from '@mean/shared';
+import { DEFAULT_TENANT_TIMEZONE } from '../tenant.model';
 
 export const TENANT_FOLIO_PATTERN = /^[A-Z0-9][A-Z0-9-]{2,19}$/i;
 export const TENANT_NAME_PATTERN = /^[\p{L}\p{N}\s.'&,-]{3,120}$/u;
@@ -119,6 +120,34 @@ export const TENANT_FORM_FIELDS: FormField[] = [
       mealTimeRange: TENANT_END_BEFORE_START_MESSAGE,
     },
     grids: 'col-span-12 md:col-span-3',
+  },
+  {
+    name: 'capacity',
+    label: 'Capacidad de fichas',
+    type: 'number',
+    value: 0,
+    min: 0,
+    required: true,
+    placeholder: 'Ej. 100',
+    errorMessages: {
+      required: 'La capacidad es obligatoria',
+      min: 'La capacidad no puede ser negativa',
+    },
+    grids: 'col-span-12 md:col-span-4',
+  },
+  {
+    name: 'timezone',
+    label: 'Zona horaria',
+    type: 'text',
+    value: DEFAULT_TENANT_TIMEZONE,
+    required: true,
+    maxLength: 63,
+    placeholder: 'Ej. America/Mexico_City',
+    errorMessages: {
+      required: 'La zona horaria es obligatoria',
+      maxlength: 'La zona horaria es demasiado larga',
+    },
+    grids: 'col-span-12 md:col-span-4',
   },
   {
     name: 'active',

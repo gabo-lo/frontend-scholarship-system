@@ -1,0 +1,32 @@
+<app-page-header title="Estudiantes" icon="school"></app-page-header>
+
+<main>
+  <div class="filters-container">
+    <mat-form-field appearance="outline">
+      <mat-label>Situación de ficha</mat-label>
+      <mat-select [ngModel]="selectedStatus()" (ngModelChange)="onStatusChange($event)">
+        <mat-option value="all">Todas</mat-option>
+        @for (option of statusOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <app-table
+    [columns]="columns"
+    [data]="students()"
+    [actions]="actions()"
+    [showFilter]="true"
+    [showPagination]="true"
+  >
+    <div tableToolbar>
+      @if (canManage()) {
+        <button mat-flat-button color="primary" (click)="newStudent()">
+          <mat-icon>add</mat-icon>
+          Nuevo Estudiante
+        </button>
+      }
+    </div>
+  </app-table>
+</main>

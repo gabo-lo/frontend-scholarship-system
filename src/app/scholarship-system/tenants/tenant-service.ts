@@ -4,7 +4,13 @@ import { apiRequestError, createMockId, isBackendUnavailable } from '@mean/helpe
 import { FormFieldOption } from '@mean/shared';
 import { catchError, delay, Observable, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CreateTenantRequest, TENANTS_MOCK, Tenant, UpdateTenantRequest } from './tenant.model';
+import {
+  CreateTenantRequest,
+  DEFAULT_TENANT_TIMEZONE,
+  TENANTS_MOCK,
+  Tenant,
+  UpdateTenantRequest,
+} from './tenant.model';
 
 @Service()
 export class TenantSvc {
@@ -131,6 +137,12 @@ export class TenantSvc {
     const tenant: Tenant = {
       ...request,
       id: createMockId(),
+      capacity: request.capacity ?? 0,
+      timezone: request.timezone ?? DEFAULT_TENANT_TIMEZONE,
+      assignedCount: 0,
+      availableSlots: request.capacity ?? 0,
+      waitlistCount: 0,
+      periodCode: null,
       createdAt: new Date().toISOString(),
     };
 

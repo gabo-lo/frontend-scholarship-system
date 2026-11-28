@@ -1,0 +1,29 @@
+.step-header {
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0 0 4px;
+    font: var(--mat-sys-title-medium);
+    color: var(--mat-sys-on-surface);
+  }
+}
+
+.step-description {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+main {
+  padding: 1rem 1.5rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+
+  button.mat-mdc-button-base {
+    padding-left: 21px;
+    padding-right: 21px;
+  }
+}

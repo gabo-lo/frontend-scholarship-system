@@ -1,6 +1,6 @@
 import { inject, Service, signal } from '@angular/core';
 import { ApiResponse, ApiService } from '@mean/api';
-import { apiErrorMessage, createMockId, isBackendUnavailable } from '@mean/helpers';
+import { apiRequestError, createMockId, isBackendUnavailable } from '@mean/helpers';
 import { catchError, delay, Observable, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { TenantSvc } from '../tenants/tenant-service';
@@ -26,9 +26,7 @@ export class UserSvc {
         if (isBackendUnavailable(error)) {
           return this.fetchAllMock();
         }
-        return throwError(
-          () => new Error(apiErrorMessage(error, 'No se pudieron cargar los usuarios')),
-        );
+        return throwError(() => apiRequestError(error, 'No se pudieron cargar los usuarios'));
       }),
     );
   }
@@ -44,7 +42,7 @@ export class UserSvc {
         if (isBackendUnavailable(error)) {
           return this.fetchByIdMock(id);
         }
-        return throwError(() => new Error(apiErrorMessage(error, 'No se encontró el usuario')));
+        return throwError(() => apiRequestError(error, 'No se encontró el usuario'));
       }),
     );
   }
@@ -60,7 +58,7 @@ export class UserSvc {
         if (isBackendUnavailable(error)) {
           return this.createMock(request);
         }
-        return throwError(() => new Error(apiErrorMessage(error, 'No se pudo crear el usuario')));
+        return throwError(() => apiRequestError(error, 'No se pudo crear el usuario'));
       }),
     );
   }
@@ -76,9 +74,23 @@ export class UserSvc {
         if (isBackendUnavailable(error)) {
           return this.updateMock(id, request);
         }
-        return throwError(
-          () => new Error(apiErrorMessage(error, 'No se pudo actualizar el usuario')),
-        );
+        return throwError(() => apiRequestError(error, 'No se pudo actualizar el usuario'));
+      }),
+    );
+  }
+
+  setActive(id: string, active: boolean): Observable<ApiResponse<User>> {
+    if (environment.useMockData) {
+      return this.setActiveMock(id, active);
+    }
+
+    return this.api.patch<User>(`/users/${id}/status`, { active }).pipe(
+      tap((response) => this.upsertLocal(response.data)),
+      catchError((error: unknown) => {
+        if (isBackendUnavailable(error)) {
+          return this.setActiveMock(id, active);
+        }
+        return throwError(() => apiRequestError(error, 'No se pudo cambiar el estado del usuario'));
       }),
     );
   }
@@ -116,7 +128,7 @@ export class UserSvc {
       ).pipe(delay(300));
     }
 
-    const tenant = this.tenantSvc.findById(request.tenantId);
+    const tenant = this.tenantSvc.findById(request.tenantId ?? undefined);
     const user: User = {
       id: createMockId(),
       username: request.username,
@@ -146,7 +158,7 @@ export class UserSvc {
       ).pipe(delay(300));
     }
 
-    const tenant = this.tenantSvc.findById(request.tenantId);
+    const tenant = this.tenantSvc.findById(request.tenantId ?? undefined);
     const updated: User = {
       ...existing,
       username: request.username,
@@ -164,6 +176,17 @@ export class UserSvc {
       this.passwords.set(id, request.password);
     }
     return of({ data: updated }).pipe(delay(400));
+  }
+
+  private setActiveMock(id: string, active: boolean): Observable<ApiResponse<User>> {
+    const user = this.findById(id);
+    if (!user) {
+      return throwError(() => new Error('No se encontró el usuario')).pipe(delay(300));
+    }
+
+    const updated: User = { ...user, active };
+    this.upsertLocal(updated);
+    return of({ data: updated }).pipe(delay(300));
   }
 
   private isDuplicate(username: string, email: string, currentId?: string): boolean {

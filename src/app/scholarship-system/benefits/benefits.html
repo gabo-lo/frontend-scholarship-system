@@ -1,0 +1,114 @@
+<app-page-header title="Beca alimentaria" icon="card_membership"></app-page-header>
+
+<main>
+  <mat-card appearance="outlined" class="section-card">
+    <mat-card-header>
+      <mat-card-title>Periodos de beca</mat-card-title>
+      <mat-card-subtitle>Catálogo vigente y fichas por periodo</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <app-table
+        [columns]="columns"
+        [data]="periods()"
+        [showFilter]="false"
+        [showPagination]="false"
+        [sortable]="false"
+      />
+    </mat-card-content>
+  </mat-card>
+
+  @if (canManage()) {
+    <div class="benefit-grid">
+      <mat-card appearance="outlined" class="section-card">
+        <mat-card-header>
+          <mat-card-title>Capacidad por cafetería</mat-card-title>
+          <mat-card-subtitle>Consulta y ajusta el cupo del periodo</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Cafetería</mat-label>
+              <mat-select [ngModel]="selectedTenant()" (ngModelChange)="onTenantChange($event)">
+                @for (tenant of tenants(); track tenant.value) {
+                  <mat-option [value]="tenant.value">{{ tenant.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Periodo</mat-label>
+              <mat-select [ngModel]="selectedPeriod()" (ngModelChange)="onPeriodChange($event)">
+                @for (period of periods(); track period.id) {
+                  <mat-option [value]="period.id">{{ period.code }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Capacidad</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                [ngModel]="capacityValue()"
+                (ngModelChange)="capacityValue.set($event)"
+              />
+            </mat-form-field>
+          </div>
+
+          @if (capacity(); as current) {
+            <p class="capacity-detail">
+              Asignadas: {{ current.assignedCount }} · Disponibles: {{ current.availableSlots }} ·
+              En espera: {{ current.waitlistCount }}
+              @if (current.isOverride) {
+                · Configuración personalizada
+              }
+            </p>
+          }
+
+          <div class="actions">
+            <button mat-flat-button color="primary" (click)="saveCapacity()">
+              <mat-icon>save</mat-icon>
+              Guardar capacidad
+            </button>
+            <button mat-stroked-button (click)="clearCapacity()">
+              <mat-icon>restart_alt</mat-icon>
+              Usar capacidad por defecto
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="section-card">
+        <mat-card-header>
+          <mat-card-title>Gestión de fichas</mat-card-title>
+          <mat-card-subtitle>Asigna, libera o promueve estudiantes</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-form-field appearance="outline">
+            <mat-label>Estudiante</mat-label>
+            <mat-select [ngModel]="selectedStudent()" (ngModelChange)="selectedStudent.set($event)">
+              <mat-option value="">Sin estudiante</mat-option>
+              @for (student of students(); track student.value) {
+                <mat-option [value]="student.value">{{ student.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <div class="actions">
+            <button mat-flat-button color="primary" (click)="assign()">
+              <mat-icon>how_to_reg</mat-icon>
+              Asignar ficha
+            </button>
+            <button mat-stroked-button (click)="release()">
+              <mat-icon>person_remove</mat-icon>
+              Liberar ficha
+            </button>
+            <button mat-stroked-button (click)="promote()">
+              <mat-icon>trending_up</mat-icon>
+              Promover de espera
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</main>

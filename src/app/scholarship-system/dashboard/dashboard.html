@@ -2,39 +2,58 @@
 
 <main class="dashboard">
   <div class="kpi-grid">
+    @if (isSuperadmin()) {
+      <app-kpi-card
+        title="Cafeterías activas"
+        [value]="activeTenants()"
+        icon="store"
+        [period]="'Total registradas: ' + totalTenants()"
+      ></app-kpi-card>
+    }
     <app-kpi-card
-      title="Cafeterías Activas"
-      value="2"
-      icon="store"
-      period="Total registradas: 3"
-    ></app-kpi-card>
-    <app-kpi-card
-      title="Usuarios Activos"
-      value="2"
+      title="Usuarios activos"
+      [value]="activeUsers()"
       icon="people"
       period="Admins + Checkers"
     ></app-kpi-card>
     <app-kpi-card
-      title="Checkers"
-      value="1"
+      title="Checkers activos"
+      [value]="checkers()"
       icon="badge"
-      period="Terminales asignadas"
+      period="Revisores de asistencia"
+    ></app-kpi-card>
+    <app-kpi-card
+      title="Estudiantes activos"
+      [value]="activeStudents()"
+      icon="school"
+      period="En el sistema"
+    ></app-kpi-card>
+    <app-kpi-card
+      title="Fichas asignadas"
+      [value]="assignedStudents()"
+      icon="how_to_reg"
+      period="Lista de espera: {{ waitlistedStudents() }}"
     ></app-kpi-card>
   </div>
 
   <mat-card appearance="outlined" class="info-card">
     <mat-card-header>
       <mat-card-title>Sistema de Becas Alimentarias</mat-card-title>
-      <mat-card-subtitle>Registro y Autenticación de Alumnos Becarios</mat-card-subtitle>
+      <mat-card-subtitle>{{ activePeriod()?.code ?? 'Sin periodo activo' }}</mat-card-subtitle>
     </mat-card-header>
     <mat-card-content>
       <p>
-        Este sistema permite la gestión de cafeterías (Tenants), usuarios con roles Superadmin,
-        Admin y Checker, y está preparado para la futura integración con el módulo biométrico.
+        Gestión de cafeterías, usuarios, estudiantes y fichas de beca conectada a la API REST.
+        @if (activePeriod(); as period) {
+          Vigencia del {{ period.startDate }} al {{ period.endDate }}.
+        }
       </p>
+      @if (loading()) {
+        <p class="muted">Cargando información…</p>
+      }
       <p class="muted">
-        <strong>Nota:</strong> Actualmente en modo mock. Cuando se integre el backend, solo es
-        necesario actualizar los servicios para consumir la API REST.
+        Si la API no está disponible, los servicios conservan los datos de demostración para
+        continuar trabajando.
       </p>
     </mat-card-content>
   </mat-card>

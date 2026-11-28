@@ -14,7 +14,7 @@ export function toCreateUserRequest(value: Record<string, unknown>): CreateUserR
     password: String(value['password'] ?? ''),
     role,
     fullName: text(value['fullName']),
-    tenantId: role === 'Superadmin' || !tenantId ? undefined : tenantId,
+    tenantId: role === 'Superadmin' || !tenantId ? null : tenantId,
     phone: text(value['phone']),
     email: text(value['email']),
     active: Boolean(value['active']),

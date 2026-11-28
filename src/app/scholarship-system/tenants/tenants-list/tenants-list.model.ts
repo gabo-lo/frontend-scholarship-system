@@ -14,6 +14,12 @@ export const TENANT_COLUMNS: TableColumn<Tenant>[] = [
   { key: 'name', label: 'Nombre de la cafetería', type: 'text' },
   { key: 'representative', label: 'Representante o jefe', type: 'text' },
   {
+    key: 'capacity',
+    label: 'Cupos disponibles',
+    type: 'text',
+    customRender: (tenant) => `${tenant.availableSlots ?? tenant.capacity} / ${tenant.capacity}`,
+  },
+  {
     key: 'active',
     label: 'Estado',
     type: 'status',

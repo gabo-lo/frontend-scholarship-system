@@ -28,4 +28,16 @@ export const MenuItems: MenuItem[] = [
     route: '/users',
     roles: ['Superadmin', 'Admin'],
   },
+  {
+    title: 'Estudiantes',
+    icon: 'school',
+    route: '/students',
+    roles: ['Superadmin', 'Admin', 'Checker'],
+  },
+  {
+    title: 'Beca alimentaria',
+    icon: 'card_membership',
+    route: '/benefits',
+    roles: ['Superadmin', 'Admin', 'Checker'],
+  },
 ];
