@@ -19,6 +19,7 @@ import { BiometricCapture } from './biometric-capture/biometric-capture';
 import {
   BIOMETRIC_RESULT_LABELS,
   BiometricResult,
+  EnrollmentMode,
   REQUIRED_FRAMES,
   VerificationResponse,
 } from './biometric.model';
@@ -75,6 +76,10 @@ export class Biometrics implements OnInit {
   readonly canManage = computed(() => this.authService.hasAnyRole(['Superadmin', 'Admin']));
   readonly totalStudents = computed(
     () => this.studentSvc.pagination()?.totalElements ?? this.studentSvc.students().length,
+  );
+  readonly maxEmbeddings = computed(() => this.biometricStatus()?.maxEmbeddings ?? 15);
+  readonly canAppendSamples = computed(
+    () => (this.biometricStatus()?.count ?? 0) + this.requiredFrames <= this.maxEmbeddings(),
   );
 
   readonly selectedStudentInfo = computed(() => this.studentSvc.findById(this.selectedStudent()));
@@ -192,7 +197,7 @@ export class Biometrics implements OnInit {
     this.toastService.error('No se pudo completar la captura', message);
   }
 
-  protected enroll(): void {
+  protected enroll(mode: EnrollmentMode = 'replace'): void {
     const studentId = this.selectedStudent();
     if (!this.canManage()) {
       this.toastService.error('Sin permisos', 'Solo administradores pueden inscribir rostros.');
@@ -205,17 +210,27 @@ export class Biometrics implements OnInit {
       );
       return;
     }
+    if (mode === 'append' && !this.canAppendSamples()) {
+      this.toastService.warning(
+        'Límite alcanzado',
+        `El becario ya tiene el máximo de ${this.maxEmbeddings()} muestras.`,
+      );
+      return;
+    }
 
     this.busy.set(true);
     this.biometricSvc
-      .enroll(studentId, this.frames())
+      .enroll(studentId, this.frames(), mode)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
           this.busy.set(false);
+          const appended = mode === 'append';
           this.toastService.success(
-            'Biometría registrada',
-            `Se guardaron ${response.data.count} muestras con ${response.data.modelVersion}.`,
+            appended ? 'Muestras agregadas' : 'Biometría registrada',
+            appended
+              ? `Se agregaron ${this.requiredFrames} muestras. Total: ${response.data.count}/${this.maxEmbeddings()}.`
+              : `Se guardaron ${response.data.count} muestras con ${response.data.modelVersion}.`,
           );
         },
         error: (error: unknown) => {

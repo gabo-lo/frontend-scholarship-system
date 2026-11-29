@@ -99,7 +99,11 @@
               <span>Rostro registrado</span>
               <strong>
                 @if (biometricStatus(); as status) {
-                  {{ status.enrolled ? 'Sí · ' + status.count + ' muestras' : 'No enrolado' }}
+                  {{
+                    status.enrolled
+                      ? 'Sí · ' + status.count + '/' + status.maxEmbeddings + ' muestras'
+                      : 'No enrolado'
+                  }}
                 } @else {
                   —
                 }
@@ -149,8 +153,9 @@
             <div>
               <h2>Registro biométrico</h2>
               <p>
-                Guarda las muestras faciales del becario. Una nueva inscripción reemplaza las
-                anteriores.
+                Guarda las muestras faciales del becario. "Inscribir rostro" reemplaza las muestras
+                anteriores; "Agregar muestras" conserva las existentes para registrar otra
+                condición, por ejemplo con lentes.
               </p>
             </div>
             <span class="section-chip">Solo administradores</span>
@@ -160,10 +165,25 @@
               mat-flat-button
               color="primary"
               [disabled]="busy() || !selectedStudent() || frames().length !== requiredFrames"
-              (click)="enroll()"
+              (click)="enroll('replace')"
             >
               <mat-icon>face</mat-icon>
               Inscribir rostro
+            </button>
+            <button
+              mat-stroked-button
+              color="primary"
+              [disabled]="
+                busy() ||
+                !selectedStudent() ||
+                frames().length !== requiredFrames ||
+                !biometricStatus()?.enrolled ||
+                !canAppendSamples()
+              "
+              (click)="enroll('append')"
+            >
+              <mat-icon>library_add</mat-icon>
+              Agregar muestras
             </button>
             <button
               mat-stroked-button
@@ -174,13 +194,19 @@
               Eliminar registros
             </button>
           </div>
+          @if (biometricStatus()?.enrolled && !canAppendSamples()) {
+            <p class="empty-hint">
+              Límite de muestras alcanzado ({{ maxEmbeddings() }}). Elimina registros para volver a
+              inscribir.
+            </p>
+          }
 
           @if (enrollment(); as result) {
             <div class="result-card is-match">
               <mat-icon>verified</mat-icon>
               <div class="result-body">
                 <div class="result-heading">
-                  <h3>Rostro inscrito correctamente</h3>
+                  <h3>Muestras biométricas guardadas</h3>
                   <span class="status-chip is-match">REGISTRADO</span>
                 </div>
                 <div class="result-grid">
@@ -190,7 +216,7 @@
                   </div>
                   <div>
                     <span>Muestras guardadas</span>
-                    <strong>{{ result.count }}</strong>
+                    <strong>{{ result.count }} / {{ maxEmbeddings() }}</strong>
                   </div>
                   <div>
                     <span>Modelo</span>

@@ -5,6 +5,7 @@ import { catchError, defer, Observable, tap, throwError } from 'rxjs';
 import {
   BiometricStatusResponse,
   EmbeddingDeleteResponse,
+  EnrollmentMode,
   EnrollmentResponse,
   REQUIRED_FRAMES,
   VerificationResponse,
@@ -21,19 +22,25 @@ export class BiometricSvc {
   readonly verification = this._verification.asReadonly();
   readonly status = this._status.asReadonly();
 
-  enroll(studentId: string, frames: Blob[]): Observable<ApiResponse<EnrollmentResponse>> {
+  enroll(
+    studentId: string,
+    frames: Blob[],
+    mode: EnrollmentMode = 'replace',
+  ): Observable<ApiResponse<EnrollmentResponse>> {
     return defer(() =>
       this.api.postFormData<EnrollmentResponse>(
         `/biometrics/students/${studentId}/enrollments`,
-        this.toFormData(frames),
+        this.toFormData(frames, mode),
       ),
     ).pipe(
       tap((response) => {
         this._enrollment.set(response.data);
+        const current = this._status();
         this._status.set({
           studentId: response.data.studentId,
           enrolled: true,
           count: response.data.count,
+          maxEmbeddings: current?.maxEmbeddings ?? 15,
           modelVersion: response.data.modelVersion,
         });
       }),
@@ -87,7 +94,7 @@ export class BiometricSvc {
     this._status.set(null);
   }
 
-  private toFormData(frames: Blob[]): FormData {
+  private toFormData(frames: Blob[], mode: EnrollmentMode = 'replace'): FormData {
     if (frames.length !== REQUIRED_FRAMES) {
       throw new Error(`Se requieren exactamente ${REQUIRED_FRAMES} frames`);
     }
@@ -96,6 +103,7 @@ export class BiometricSvc {
     frames.forEach((frame, index) => {
       formData.append('frames', frame, `frame${index}.jpg`);
     });
+    formData.append('mode', mode);
     return formData;
   }
 }

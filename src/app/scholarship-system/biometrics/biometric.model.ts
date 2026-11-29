@@ -3,6 +3,7 @@ export const MAX_FRAME_BYTES = 5 * 1024 * 1024;
 export const ACCEPTED_FRAME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 export type BiometricResult = 'MATCH' | 'NO_MATCH' | 'NO_FACE' | 'LIVENESS_FAILED';
+export type EnrollmentMode = 'replace' | 'append';
 
 export const BIOMETRIC_RESULT_LABELS: Record<BiometricResult, string> = {
   MATCH: 'Identidad coincidente',
@@ -21,6 +22,7 @@ export interface BiometricStatusResponse {
   studentId: string;
   enrolled: boolean;
   count: number;
+  maxEmbeddings: number;
   modelVersion: string | null;
 }
 
