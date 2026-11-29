@@ -31,6 +31,7 @@ export interface VerificationResponse {
   similarity: number | null;
   livenessScore: number | null;
   modelVersion: string | null;
+  attemptId?: string | null;
 }
 
 export interface EmbeddingDeleteResponse {
