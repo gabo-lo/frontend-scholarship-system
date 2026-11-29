@@ -6,7 +6,7 @@
       <span class="step-index">1</span>
       <div>
         <h3>Becario</h3>
-        <p>Selecciona al titular</p>
+        <p>Busca y selecciona al titular</p>
       </div>
     </div>
     <span class="protocol-line"></span>
@@ -34,6 +34,31 @@
         <mat-card-subtitle>Datos de identificación</mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
+        <div class="student-filters">
+          <mat-form-field appearance="outline" class="student-search">
+            <mat-label>Buscar estudiante</mat-label>
+            <input
+              matInput
+              [ngModel]="studentSearch()"
+              (ngModelChange)="onStudentSearch($event)"
+              placeholder="Matrícula, nombre o credencial (con o sin ceros)"
+            />
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="status-filter">
+            <mat-label>Filtro</mat-label>
+            <mat-select [ngModel]="statusFilter()" (ngModelChange)="onStatusChange($event)">
+              @for (option of statusOptions; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <p class="result-count">
+          Mostrando {{ studentOptions().length }} de {{ totalStudents() }} becarios
+        </p>
+
         <mat-form-field appearance="outline" class="student-field">
           <mat-label>Estudiante</mat-label>
           <mat-select [ngModel]="selectedStudent()" (ngModelChange)="onStudentChange($event)">
@@ -81,6 +106,14 @@
               </strong>
             </div>
           </div>
+        } @else if (studentOptions().length === 0) {
+          <p class="empty-hint">
+            @if (statusFilter() === 'ASSIGNED') {
+              No hay becarios con ficha. Cambia el filtro o asigna fichas en Beca alimentaria.
+            } @else {
+              No hay becarios para este criterio. Prueba otra búsqueda.
+            }
+          </p>
         } @else {
           <p class="empty-hint">Selecciona un becario para consultar su ficha.</p>
         }

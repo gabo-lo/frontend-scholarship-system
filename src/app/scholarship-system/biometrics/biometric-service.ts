@@ -84,6 +84,7 @@ export class BiometricSvc {
   clearResults(): void {
     this._enrollment.set(null);
     this._verification.set(null);
+    this._status.set(null);
   }
 
   private toFormData(frames: Blob[]): FormData {

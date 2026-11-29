@@ -6,10 +6,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { AuthService } from '@mean/auth';
 import { FormFieldOption, PageHeader, ToastService } from '@mean/shared';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { ASSIGNMENT_STATUS_LABELS, AssignmentFilterStatus } from '../students/student.model';
 import { StudentSvc } from '../students/student-service';
 import { BiometricCapture } from './biometric-capture/biometric-capture';
 import {
@@ -31,6 +35,7 @@ import { BiometricSvc } from './biometric-service';
     MatCardModule,
     MatFormFieldModule,
     MatIconModule,
+    MatInputModule,
     MatSelectModule,
     MatTabsModule,
   ],
@@ -49,6 +54,12 @@ export class Biometrics implements OnInit {
 
   readonly requiredFrames = REQUIRED_FRAMES;
   readonly resultLabels = BIOMETRIC_RESULT_LABELS;
+  readonly statusOptions: FormFieldOption[] = [
+    { value: 'ASSIGNED', label: 'Con ficha' },
+    { value: '', label: 'Todos' },
+    { value: 'WAITLIST', label: 'En espera' },
+    { value: 'UNASSIGNED', label: 'Sin ficha' },
+  ];
   readonly enrollment = this.biometricSvc.enrollment;
   readonly verification = this.biometricSvc.verification;
   readonly biometricStatus = this.biometricSvc.status;
@@ -57,8 +68,14 @@ export class Biometrics implements OnInit {
   readonly selectedTab = signal(0);
   readonly frames = signal<Blob[]>([]);
   readonly busy = signal(false);
+  readonly studentSearch = signal('');
+  readonly statusFilter = signal<AssignmentFilterStatus | ''>('ASSIGNED');
+  private readonly studentSearchInput$ = new Subject<string>();
 
   readonly canManage = computed(() => this.authService.hasAnyRole(['Superadmin', 'Admin']));
+  readonly totalStudents = computed(
+    () => this.studentSvc.pagination()?.totalElements ?? this.studentSvc.students().length,
+  );
 
   readonly selectedStudentInfo = computed(() => this.studentSvc.findById(this.selectedStudent()));
 
@@ -70,21 +87,22 @@ export class Biometrics implements OnInit {
       .filter((student) => student.active && (unrestricted || student.tenantId === user?.tenantId))
       .map((student) => ({
         value: student.id,
-        label: `${student.studentNumber} · ${student.fullName}`,
+        label: `${student.studentNumber} · ${student.fullName} · ${
+          student.assignment ? ASSIGNMENT_STATUS_LABELS[student.assignment.status] : 'Sin ficha'
+        }`,
       }));
   });
 
   ngOnInit(): void {
-    this.studentSvc
-      .fetchAll()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        error: () =>
-          this.toastService.error('No se pudieron cargar los estudiantes', 'Intenta de nuevo.'),
-      });
+    this.studentSearchInput$
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadStudents());
 
-    const studentId = this.studentId();
-    if (studentId) {
+    this.loadStudents(() => {
+      const studentId = this.studentId();
+      if (!studentId) {
+        return;
+      }
       this.selectedStudent.set(studentId);
       this.studentSvc
         .fetchById(studentId)
@@ -94,18 +112,56 @@ export class Biometrics implements OnInit {
             this.toastService.error('No se encontró el becario', 'Selecciónalo desde la lista.'),
         });
       this.loadBiometricStatus(studentId);
-    }
+    });
+
     if (this.tab() === 'verify' || (this.tab() === 'enroll' && !this.canManage())) {
       this.selectedTab.set(1);
     }
   }
 
+  protected onStudentSearch(value: string): void {
+    this.studentSearch.set(value);
+    this.resetSelection();
+    this.studentSearchInput$.next(value);
+  }
+
+  protected onStatusChange(value: AssignmentFilterStatus | ''): void {
+    this.statusFilter.set(value);
+    this.resetSelection();
+    this.loadStudents();
+  }
+
   protected onStudentChange(studentId: string): void {
     this.selectedStudent.set(studentId);
-    this.biometricSvc.clearResults();
+    this.resetSelection(false);
     if (studentId) {
       this.loadBiometricStatus(studentId);
     }
+  }
+
+  private resetSelection(clearStudent = true): void {
+    if (clearStudent) {
+      this.selectedStudent.set('');
+    }
+    this.frames.set([]);
+    this.biometricSvc.clearResults();
+  }
+
+  private loadStudents(onLoaded?: () => void): void {
+    this.studentSvc
+      .fetchAll({
+        search: this.studentSearch().trim() || null,
+        status: this.statusFilter() || null,
+        pageSize: 100,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => onLoaded?.(),
+        error: () => {
+          this.toastService.error('No se pudieron cargar los estudiantes', 'Intenta de nuevo.');
+          onLoaded?.();
+        },
+      });
   }
 
   private loadBiometricStatus(studentId: string): void {

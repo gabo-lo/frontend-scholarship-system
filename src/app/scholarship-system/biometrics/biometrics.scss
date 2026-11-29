@@ -66,6 +66,21 @@
   width: 100%;
 }
 
+.student-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  mat-form-field {
+    flex: 1 1 220px;
+  }
+}
+
+.result-count {
+  margin: 0 0 8px;
+  font: var(--mat-sys-body-small);
+}
+
 .student-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
