@@ -3,6 +3,7 @@ import { ApiResponse, ApiService } from '@mean/api';
 import { apiRequestError } from '@mean/helpers';
 import { catchError, defer, Observable, tap, throwError } from 'rxjs';
 import {
+  BiometricStatusResponse,
   EmbeddingDeleteResponse,
   EnrollmentResponse,
   REQUIRED_FRAMES,
@@ -14,9 +15,11 @@ export class BiometricSvc {
   private readonly api = inject(ApiService);
   private readonly _enrollment = signal<EnrollmentResponse | null>(null);
   private readonly _verification = signal<VerificationResponse | null>(null);
+  private readonly _status = signal<BiometricStatusResponse | null>(null);
 
   readonly enrollment = this._enrollment.asReadonly();
   readonly verification = this._verification.asReadonly();
+  readonly status = this._status.asReadonly();
 
   enroll(studentId: string, frames: Blob[]): Observable<ApiResponse<EnrollmentResponse>> {
     return defer(() =>
@@ -25,7 +28,15 @@ export class BiometricSvc {
         this.toFormData(frames),
       ),
     ).pipe(
-      tap((response) => this._enrollment.set(response.data)),
+      tap((response) => {
+        this._enrollment.set(response.data);
+        this._status.set({
+          studentId: response.data.studentId,
+          enrolled: true,
+          count: response.data.count,
+          modelVersion: response.data.modelVersion,
+        });
+      }),
       catchError((error: unknown) =>
         throwError(() => apiRequestError(error, 'No se pudo registrar la biometría facial')),
       ),
@@ -46,6 +57,15 @@ export class BiometricSvc {
     );
   }
 
+  fetchStatus(studentId: string): Observable<ApiResponse<BiometricStatusResponse>> {
+    return this.api.get<BiometricStatusResponse>(`/biometrics/students/${studentId}/status`).pipe(
+      tap((response) => this._status.set(response.data)),
+      catchError((error: unknown) =>
+        throwError(() => apiRequestError(error, 'No se pudo consultar la biometría facial')),
+      ),
+    );
+  }
+
   deleteEmbeddings(studentId: string): Observable<ApiResponse<EmbeddingDeleteResponse>> {
     return this.api
       .delete<EmbeddingDeleteResponse>(`/biometrics/students/${studentId}/embeddings`)
@@ -53,6 +73,7 @@ export class BiometricSvc {
         tap(() => {
           this._enrollment.set(null);
           this._verification.set(null);
+          this._status.set(null);
         }),
         catchError((error: unknown) =>
           throwError(() => apiRequestError(error, 'No se pudieron eliminar los registros')),

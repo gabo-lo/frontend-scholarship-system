@@ -18,3 +18,15 @@ main {
   min-width: 200px;
   max-width: 300px;
 }
+
+.filters-container .search-field {
+  flex: 2;
+  max-width: 420px;
+}
+
+.total-label {
+  align-self: center;
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--app-text-muted-color, inherit);
+}

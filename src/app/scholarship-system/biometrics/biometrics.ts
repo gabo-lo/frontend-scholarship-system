@@ -12,7 +12,12 @@ import { AuthService } from '@mean/auth';
 import { FormFieldOption, PageHeader, ToastService } from '@mean/shared';
 import { StudentSvc } from '../students/student-service';
 import { BiometricCapture } from './biometric-capture/biometric-capture';
-import { BIOMETRIC_RESULT_LABELS, BiometricResult, REQUIRED_FRAMES } from './biometric.model';
+import {
+  BIOMETRIC_RESULT_LABELS,
+  BiometricResult,
+  REQUIRED_FRAMES,
+  VerificationResponse,
+} from './biometric.model';
 import { BiometricSvc } from './biometric-service';
 
 @Component({
@@ -46,6 +51,7 @@ export class Biometrics implements OnInit {
   readonly resultLabels = BIOMETRIC_RESULT_LABELS;
   readonly enrollment = this.biometricSvc.enrollment;
   readonly verification = this.biometricSvc.verification;
+  readonly biometricStatus = this.biometricSvc.status;
 
   readonly selectedStudent = signal('');
   readonly selectedTab = signal(0);
@@ -80,6 +86,14 @@ export class Biometrics implements OnInit {
     const studentId = this.studentId();
     if (studentId) {
       this.selectedStudent.set(studentId);
+      this.studentSvc
+        .fetchById(studentId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          error: () =>
+            this.toastService.error('No se encontró el becario', 'Selecciónalo desde la lista.'),
+        });
+      this.loadBiometricStatus(studentId);
     }
     if (this.tab() === 'verify' || (this.tab() === 'enroll' && !this.canManage())) {
       this.selectedTab.set(1);
@@ -89,6 +103,19 @@ export class Biometrics implements OnInit {
   protected onStudentChange(studentId: string): void {
     this.selectedStudent.set(studentId);
     this.biometricSvc.clearResults();
+    if (studentId) {
+      this.loadBiometricStatus(studentId);
+    }
+  }
+
+  private loadBiometricStatus(studentId: string): void {
+    this.biometricSvc
+      .fetchStatus(studentId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        error: () =>
+          this.toastService.error('No se pudo consultar la biometría', 'Intenta de nuevo.'),
+      });
   }
 
   protected onTabChange(index: number): void {
@@ -162,7 +189,7 @@ export class Biometrics implements OnInit {
       .subscribe({
         next: (response) => {
           this.busy.set(false);
-          const label = this.resultLabel(response.data.result);
+          const label = this.verificationLabel(response.data);
           if (response.data.result === 'MATCH') {
             this.toastService.success('Identidad verificada', label);
           } else {
@@ -214,5 +241,12 @@ export class Biometrics implements OnInit {
 
   protected resultLabel(result: BiometricResult): string {
     return this.resultLabels[result] ?? result;
+  }
+
+  protected verificationLabel(result: VerificationResponse): string {
+    if (result.result === 'NO_MATCH' && result.similarity === null) {
+      return 'Sin enrolamiento — enrolar rostro';
+    }
+    return this.resultLabel(result.result);
   }
 }

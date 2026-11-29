@@ -1,12 +1,12 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { ApiResponse, ApiService } from '@mean/api';
+import { ApiPagination, ApiResponse, ApiService } from '@mean/api';
 import { apiRequestError, createMockId, isBackendUnavailable } from '@mean/helpers';
 import { FormFieldOption } from '@mean/shared';
 import { catchError, delay, Observable, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { TenantSvc } from '../tenants/tenant-service';
 import {
-  AssignmentStatus,
+  AssignmentFilterStatus,
   AssignmentSummary,
   CredentialResponse,
   CreateStudentRequest,
@@ -15,14 +15,24 @@ import {
   UpdateStudentRequest,
 } from './student.model';
 
+export interface StudentListParams {
+  page?: number;
+  pageSize?: number;
+  sortBy?: string;
+  status?: AssignmentFilterStatus | null;
+  search?: string | null;
+}
+
 @Service()
 export class StudentSvc {
   private readonly api = inject(ApiService);
   private readonly tenantSvc = inject(TenantSvc);
   private readonly rfid = new Map<string, string>();
   private readonly _students = signal<Student[]>(STUDENTS_MOCK.map((student) => ({ ...student })));
+  private readonly _pagination = signal<ApiPagination | null>(null);
 
   readonly students = this._students.asReadonly();
+  readonly pagination = this._pagination.asReadonly();
   readonly options = computed<FormFieldOption[]>(() =>
     this._students().map((student) => ({
       value: student.id,
@@ -30,26 +40,33 @@ export class StudentSvc {
     })),
   );
 
-  fetchAll(status?: AssignmentStatus | null): Observable<ApiResponse<Student[]>> {
+  fetchAll(params: StudentListParams = {}): Observable<ApiResponse<Student[]>> {
+    const page = params.page ?? 1;
+    const pageSize = params.pageSize ?? 100;
+    const sortBy = params.sortBy ?? 'studentNumber:asc';
+    const status = params.status ?? null;
+    const search = params.search?.trim() || null;
+
     if (environment.useMockData) {
-      return this.fetchAllMock(status);
+      return this.fetchAllMock({ page, pageSize, sortBy, status, search });
     }
 
     return this.api
       .get<Student[]>('/students', {
-        page: 1,
-        pageSize: 100,
-        sortBy: 'studentNumber:asc',
+        page,
+        pageSize,
+        sortBy,
         assignmentStatus: status ?? undefined,
+        search: search ?? undefined,
       })
       .pipe(
-        tap((response) => this._students.set(response.data ?? [])),
-        catchError((error: unknown) => {
-          if (isBackendUnavailable(error)) {
-            return this.fetchAllMock(status);
-          }
-          return throwError(() => apiRequestError(error, 'No se pudieron cargar los estudiantes'));
+        tap((response) => {
+          this._students.set(response.data ?? []);
+          this._pagination.set(response.pagination ?? null);
         }),
+        catchError((error: unknown) =>
+          throwError(() => apiRequestError(error, 'No se pudieron cargar los estudiantes')),
+        ),
       );
   }
 
@@ -60,12 +77,9 @@ export class StudentSvc {
 
     return this.api.get<Student>(`/students/${id}`).pipe(
       tap((response) => this.upsertLocal(response.data)),
-      catchError((error: unknown) => {
-        if (isBackendUnavailable(error)) {
-          return this.fetchByIdMock(id);
-        }
-        return throwError(() => apiRequestError(error, 'No se encontró el estudiante'));
-      }),
+      catchError((error: unknown) =>
+        throwError(() => apiRequestError(error, 'No se encontró el estudiante')),
+      ),
     );
   }
 
@@ -166,11 +180,31 @@ export class StudentSvc {
     );
   }
 
-  private fetchAllMock(status?: AssignmentStatus | null): Observable<ApiResponse<Student[]>> {
-    const students = status
-      ? this._students().filter((student) => student.assignment?.status === status)
-      : this._students();
-    return of({ data: students }).pipe(delay(300));
+  private fetchAllMock(params: Required<StudentListParams>): Observable<ApiResponse<Student[]>> {
+    const term = params.search?.toLowerCase() ?? '';
+    const students = this._students().filter((student) => {
+      const statusMatches =
+        !params.status ||
+        (params.status === 'UNASSIGNED'
+          ? !student.assignment
+          : student.assignment?.status === params.status);
+      const searchMatches =
+        !term ||
+        student.studentNumber.toLowerCase().includes(term) ||
+        student.fullName.toLowerCase().includes(term) ||
+        (student.rfidMasked ?? '').toLowerCase().includes(term);
+      return statusMatches && searchMatches;
+    });
+    const pagination: ApiPagination = {
+      page: params.page,
+      pageSize: params.pageSize,
+      sortBy: params.sortBy,
+      sortDirection: 'ASC',
+      totalElements: students.length,
+      totalPages: Math.max(1, Math.ceil(students.length / params.pageSize)),
+    };
+    this._pagination.set(pagination);
+    return of({ data: students, pagination }).pipe(delay(300));
   }
 
   private fetchByIdMock(id: string): Observable<ApiResponse<Student>> {

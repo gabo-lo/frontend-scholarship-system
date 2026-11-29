@@ -13,6 +13,14 @@ export const ASSIGNMENT_STATUS_OPTIONS: FormFieldOption[] = (
   Object.entries(ASSIGNMENT_STATUS_LABELS) as [AssignmentStatus, string][]
 ).map(([value, label]) => ({ value, label }));
 
+/** ``UNASSIGNED`` solo existe como filtro de listado, nunca como estado en BD. */
+export type AssignmentFilterStatus = AssignmentStatus | 'UNASSIGNED';
+
+export const ASSIGNMENT_FILTER_OPTIONS: FormFieldOption[] = [
+  ...ASSIGNMENT_STATUS_OPTIONS,
+  { value: 'UNASSIGNED', label: 'Sin ficha' },
+];
+
 export const PROGRAM_CODES = [
   'DGE11',
   'LAM01',

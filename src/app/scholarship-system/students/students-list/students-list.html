@@ -2,6 +2,16 @@
 
 <main>
   <div class="filters-container">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Buscar</mat-label>
+      <input
+        matInput
+        type="search"
+        placeholder="Matrícula, credencial o apellidos"
+        (input)="onSearchChange($any($event.target).value)"
+      />
+    </mat-form-field>
+
     <mat-form-field appearance="outline">
       <mat-label>Situación de ficha</mat-label>
       <mat-select [ngModel]="selectedStatus()" (ngModelChange)="onStatusChange($event)">
@@ -11,14 +21,22 @@
         }
       </mat-select>
     </mat-form-field>
+
+    @if (totalStudents()) {
+      <span class="total-label">{{ totalStudents() }} estudiantes</span>
+    }
   </div>
 
   <app-table
     [columns]="columns"
     [data]="students()"
     [actions]="actions()"
-    [showFilter]="true"
+    [showFilter]="false"
     [showPagination]="true"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="pageSizeOptions"
+    [totalElements]="pagination()?.totalElements ?? null"
+    (pageChange)="onPageChange($event)"
   >
     <div tableToolbar>
       @if (canManage()) {

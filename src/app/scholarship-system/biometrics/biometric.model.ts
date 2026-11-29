@@ -17,6 +17,13 @@ export interface EnrollmentResponse {
   modelVersion: string;
 }
 
+export interface BiometricStatusResponse {
+  studentId: string;
+  enrolled: boolean;
+  count: number;
+  modelVersion: string | null;
+}
+
 export interface VerificationResponse {
   result: BiometricResult;
   similarity: number | null;

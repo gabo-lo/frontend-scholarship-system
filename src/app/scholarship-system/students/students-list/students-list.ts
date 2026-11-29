@@ -4,11 +4,21 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { AuthService } from '@mean/auth';
-import { PageHeader, Table, TableAction, TableColumn, ToastService } from '@mean/shared';
-import { AssignmentStatus, ASSIGNMENT_STATUS_OPTIONS, Student } from '../student.model';
+import {
+  PageHeader,
+  Table,
+  TableAction,
+  TableColumn,
+  TablePageEvent,
+  ToastService,
+} from '@mean/shared';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { ASSIGNMENT_FILTER_OPTIONS, AssignmentFilterStatus, Student } from '../student.model';
 import { StudentSvc } from '../student-service';
 import { STUDENT_COLUMNS } from './students-list.model';
 
@@ -21,6 +31,7 @@ import { STUDENT_COLUMNS } from './students-list.model';
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
+    MatInputModule,
     MatSelectModule,
   ],
   templateUrl: './students-list.html',
@@ -33,10 +44,19 @@ export class StudentsList implements OnInit {
   private readonly studentSvc = inject(StudentSvc);
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly searchInput$ = new Subject<string>();
+
   readonly loading = signal(false);
   readonly students = this.studentSvc.students;
-  readonly statusOptions = ASSIGNMENT_STATUS_OPTIONS;
-  readonly selectedStatus = signal<AssignmentStatus | 'all'>('all');
+  readonly pagination = this.studentSvc.pagination;
+  readonly statusOptions = ASSIGNMENT_FILTER_OPTIONS;
+  readonly selectedStatus = signal<AssignmentFilterStatus | 'all'>('all');
+  readonly search = signal('');
+  readonly page = signal(1);
+  readonly pageSize = signal(100);
+  readonly sortBy = signal('studentNumber:asc');
+  readonly pageSizeOptions = [10, 25, 50, 100];
+  readonly totalStudents = computed(() => this.pagination()?.totalElements ?? 0);
 
   readonly canManage = computed(() => this.authService.hasAnyRole(['Superadmin', 'Admin']));
 
@@ -77,12 +97,34 @@ export class StudentsList implements OnInit {
     ];
   });
 
+  constructor() {
+    this.searchInput$
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        this.search.set(value.trim());
+        this.page.set(1);
+        this.loadStudents();
+      });
+  }
+
   ngOnInit(): void {
     this.loadStudents();
   }
 
-  protected onStatusChange(status: AssignmentStatus | 'all'): void {
+  protected onStatusChange(status: AssignmentFilterStatus | 'all'): void {
     this.selectedStatus.set(status);
+    this.page.set(1);
+    this.loadStudents();
+  }
+
+  protected onSearchChange(value: string): void {
+    this.searchInput$.next(value ?? '');
+  }
+
+  protected onPageChange(event: TablePageEvent): void {
+    this.page.set(event.page);
+    this.pageSize.set(event.pageSize);
+    this.sortBy.set(event.sortBy || 'studentNumber:asc');
     this.loadStudents();
   }
 
@@ -90,7 +132,13 @@ export class StudentsList implements OnInit {
     const status = this.selectedStatus();
     this.loading.set(true);
     this.studentSvc
-      .fetchAll(status === 'all' ? null : status)
+      .fetchAll({
+        page: this.page(),
+        pageSize: this.pageSize(),
+        sortBy: this.sortBy(),
+        status: status === 'all' ? null : status,
+        search: this.search() || null,
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.loading.set(false),

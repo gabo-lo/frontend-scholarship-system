@@ -70,6 +70,16 @@
               <span>Estatus</span>
               <strong>{{ student.active ? 'Activo' : 'Baja' }}</strong>
             </div>
+            <div class="summary-item">
+              <span>Rostro registrado</span>
+              <strong>
+                @if (biometricStatus(); as status) {
+                  {{ status.enrolled ? 'Sí · ' + status.count + ' muestras' : 'No enrolado' }}
+                } @else {
+                  —
+                }
+              </strong>
+            </div>
           </div>
         } @else {
           <p class="empty-hint">Selecciona un becario para consultar su ficha.</p>
@@ -201,7 +211,7 @@
             <mat-icon>{{ result.result === 'MATCH' ? 'verified' : 'warning' }}</mat-icon>
             <div class="result-body">
               <div class="result-heading">
-                <h3>{{ resultLabel(result.result) }}</h3>
+                <h3>{{ verificationLabel(result) }}</h3>
                 <span
                   class="status-chip"
                   [class.is-match]="result.result === 'MATCH'"
