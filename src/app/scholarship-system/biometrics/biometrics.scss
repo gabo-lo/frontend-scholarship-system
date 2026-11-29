@@ -5,61 +5,29 @@
   padding: 1rem 1.5rem;
 }
 
-.protocol-bar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
-  border: 1px solid var(--app-border, #c7c7c7);
-  border-radius: 12px;
-  background: var(--mat-sys-surface-container-low);
-}
-
-.protocol-step {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 10px;
-
-  h3 {
-    margin: 0;
-    font: var(--mat-sys-title-small);
-    color: var(--mat-sys-on-surface);
-  }
-
-  p {
-    margin: 0;
-    font: var(--mat-sys-body-small);
-    color: var(--mat-sys-on-surface-variant);
-  }
-}
-
-.step-index {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--mat-sys-primary);
-  color: var(--mat-sys-on-primary);
-  font: var(--mat-sys-label-large);
-}
-
-.protocol-line {
-  flex: 0 0 28px;
-  height: 1px;
-  background: var(--app-border, #c7c7c7);
-}
-
-.content-grid {
-  display: grid;
-  grid-template-columns: minmax(280px, 0.85fr) minmax(420px, 1.15fr);
-  gap: 16px;
-}
-
 .section-card {
   width: 100%;
+}
+
+.capture-grid {
+  display: grid;
+  grid-template-columns: minmax(420px, 1.15fr) minmax(280px, 0.85fr);
+  padding: 0;
+}
+
+.capture-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 16px 16px;
+
+  > mat-card-header {
+    padding: 16px 0 12px;
+  }
+
+  & + & {
+    border-left: 1px solid var(--app-border-color);
+  }
 }
 
 .student-field {
@@ -263,16 +231,13 @@
 }
 
 @media (max-width: 960px) {
-  .content-grid {
+  .capture-grid {
     grid-template-columns: 1fr;
   }
 
-  .protocol-bar {
-    flex-wrap: wrap;
-  }
-
-  .protocol-line {
-    display: none;
+  .capture-section + .capture-section {
+    border-left: 0;
+    border-top: 1px solid var(--app-border-color);
   }
 
   .result-grid {

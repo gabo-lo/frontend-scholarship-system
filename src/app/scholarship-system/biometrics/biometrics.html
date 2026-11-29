@@ -1,146 +1,6 @@
 <app-page-header title="Biometría facial" icon="fingerprint" />
 
 <main class="biometrics-page">
-  <section class="protocol-bar" aria-label="Protocolo de captura">
-    <div class="protocol-step">
-      <span class="step-index">1</span>
-      <div>
-        <h3>Becario</h3>
-        <p>Busca y selecciona al titular</p>
-      </div>
-    </div>
-    <span class="protocol-line"></span>
-    <div class="protocol-step">
-      <span class="step-index">2</span>
-      <div>
-        <h3>Captura guiada</h3>
-        <p>Centra el rostro y captura 5 frames</p>
-      </div>
-    </div>
-    <span class="protocol-line"></span>
-    <div class="protocol-step">
-      <span class="step-index">3</span>
-      <div>
-        <h3>Resultado</h3>
-        <p>Registra o verifica la identidad</p>
-      </div>
-    </div>
-  </section>
-
-  <div class="content-grid">
-    <mat-card appearance="outlined" class="section-card student-card">
-      <mat-card-header>
-        <mat-card-title>Ficha del becario</mat-card-title>
-        <mat-card-subtitle>Datos de identificación</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="student-filters">
-          <mat-form-field appearance="outline" class="student-search">
-            <mat-label>Buscar estudiante</mat-label>
-            <input
-              matInput
-              [ngModel]="studentSearch()"
-              (ngModelChange)="onStudentSearch($event)"
-              placeholder="Matrícula, nombre o credencial (con o sin ceros)"
-            />
-            <mat-icon matSuffix>search</mat-icon>
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="status-filter">
-            <mat-label>Filtro</mat-label>
-            <mat-select [ngModel]="statusFilter()" (ngModelChange)="onStatusChange($event)">
-              @for (option of statusOptions; track option.value) {
-                <mat-option [value]="option.value">{{ option.label }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        </div>
-
-        <p class="result-count">
-          Mostrando {{ studentOptions().length }} de {{ totalStudents() }} becarios
-        </p>
-
-        <mat-form-field appearance="outline" class="student-field">
-          <mat-label>Estudiante</mat-label>
-          <mat-select [ngModel]="selectedStudent()" (ngModelChange)="onStudentChange($event)">
-            <mat-option value="">Selecciona un estudiante</mat-option>
-            @for (option of studentOptions(); track option.value) {
-              <mat-option [value]="option.value">{{ option.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-
-        @if (selectedStudentInfo(); as student) {
-          <div class="student-summary">
-            <div class="summary-item">
-              <span>Matrícula</span>
-              <strong>{{ student.studentNumber }}</strong>
-            </div>
-            <div class="summary-item">
-              <span>Nombre</span>
-              <strong>{{ student.fullName }}</strong>
-            </div>
-            <div class="summary-item">
-              <span>Programa</span>
-              <strong>{{ student.programCode || 'Sin programa' }}</strong>
-            </div>
-            <div class="summary-item">
-              <span>Cafetería</span>
-              <strong>{{ student.tenantName || 'Sin asignar' }}</strong>
-            </div>
-            <div class="summary-item">
-              <span>Credencial RFID</span>
-              <strong>{{ student.rfidMasked || 'Sin credencial' }}</strong>
-            </div>
-            <div class="summary-item">
-              <span>Estatus</span>
-              <strong>{{ student.active ? 'Activo' : 'Baja' }}</strong>
-            </div>
-            <div class="summary-item">
-              <span>Rostro registrado</span>
-              <strong>
-                @if (biometricStatus(); as status) {
-                  {{
-                    status.enrolled
-                      ? 'Sí · ' + status.count + '/' + status.maxEmbeddings + ' muestras'
-                      : 'No enrolado'
-                  }}
-                } @else {
-                  —
-                }
-              </strong>
-            </div>
-          </div>
-        } @else if (studentOptions().length === 0) {
-          <p class="empty-hint">
-            @if (statusFilter() === 'ASSIGNED') {
-              No hay becarios con ficha. Cambia el filtro o asigna fichas en Beca alimentaria.
-            } @else {
-              No hay becarios para este criterio. Prueba otra búsqueda.
-            }
-          </p>
-        } @else {
-          <p class="empty-hint">Selecciona un becario para consultar su ficha.</p>
-        }
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card appearance="outlined" class="section-card capture-card">
-      <mat-card-header>
-        <mat-card-title>Captura de frames</mat-card-title>
-        <mat-card-subtitle
-          >Se requieren {{ requiredFrames }} frames con un solo rostro centrado</mat-card-subtitle
-        >
-      </mat-card-header>
-      <mat-card-content>
-        <app-biometric-capture
-          (framesReady)="onFramesReady($event)"
-          (captureError)="onCaptureError($event)"
-          (captureReset)="onCaptureReset()"
-        />
-      </mat-card-content>
-    </mat-card>
-  </div>
-
   <mat-tab-group [selectedIndex]="selectedTab()" (selectedIndexChange)="onTabChange($event)">
     <mat-tab>
       <ng-template mat-tab-label>
@@ -316,4 +176,117 @@
       </div>
     </mat-tab>
   </mat-tab-group>
+
+  <mat-card appearance="outlined" class="section-card">
+    <mat-card-content class="capture-grid">
+      <section class="capture-section">
+        <mat-card-header>
+          <mat-card-title>Captura de frames</mat-card-title>
+          <mat-card-subtitle
+            >Se requieren {{ requiredFrames }} frames con un solo rostro centrado</mat-card-subtitle
+          >
+        </mat-card-header>
+        <app-biometric-capture
+          (framesReady)="onFramesReady($event)"
+          (captureError)="onCaptureError($event)"
+          (captureReset)="onCaptureReset()"
+        />
+      </section>
+
+      <section class="capture-section">
+        <mat-card-header>
+          <mat-card-title>Ficha del becario</mat-card-title>
+          <mat-card-subtitle>Datos de identificación</mat-card-subtitle>
+        </mat-card-header>
+        <div class="student-filters">
+          <mat-form-field appearance="outline" class="student-search">
+            <mat-label>Buscar estudiante</mat-label>
+            <input
+              matInput
+              [ngModel]="studentSearch()"
+              (ngModelChange)="onStudentSearch($event)"
+              placeholder="Matrícula, nombre o credencial (con o sin ceros)"
+              appAutofocus
+            />
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="status-filter">
+            <mat-label>Filtro</mat-label>
+            <mat-select [ngModel]="statusFilter()" (ngModelChange)="onStatusChange($event)">
+              @for (option of statusOptions; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <p class="result-count">
+          Mostrando {{ studentOptions().length }} de {{ totalStudents() }} becarios
+        </p>
+
+        <mat-form-field appearance="outline" class="student-field">
+          <mat-label>Estudiante</mat-label>
+          <mat-select [ngModel]="selectedStudent()" (ngModelChange)="onStudentChange($event)">
+            <mat-option value="">Selecciona un estudiante</mat-option>
+            @for (option of studentOptions(); track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        @if (selectedStudentInfo(); as student) {
+          <div class="student-summary">
+            <div class="summary-item">
+              <span>Matrícula</span>
+              <strong>{{ student.studentNumber }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>Nombre</span>
+              <strong>{{ student.fullName }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>Programa</span>
+              <strong>{{ student.programCode || 'Sin programa' }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>Cafetería</span>
+              <strong>{{ student.tenantName || 'Sin asignar' }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>Credencial RFID</span>
+              <strong>{{ student.rfidMasked || 'Sin credencial' }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>Estatus</span>
+              <strong>{{ student.active ? 'Activo' : 'Baja' }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>Rostro registrado</span>
+              <strong>
+                @if (biometricStatus(); as status) {
+                  {{
+                    status.enrolled
+                      ? 'Sí · ' + status.count + '/' + status.maxEmbeddings + ' muestras'
+                      : 'No enrolado'
+                  }}
+                } @else {
+                  —
+                }
+              </strong>
+            </div>
+          </div>
+        } @else if (studentOptions().length === 0) {
+          <p class="empty-hint">
+            @if (statusFilter() === 'ASSIGNED') {
+              No hay becarios con ficha. Cambia el filtro o asigna fichas en Beca alimentaria.
+            } @else {
+              No hay becarios para este criterio. Prueba otra búsqueda.
+            }
+          </p>
+        } @else {
+          <p class="empty-hint">Selecciona un becario para consultar su ficha.</p>
+        }
+      </section>
+    </mat-card-content>
+  </mat-card>
 </main>

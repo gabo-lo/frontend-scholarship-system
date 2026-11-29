@@ -10,7 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { AuthService } from '@mean/auth';
-import { FormFieldOption, PageHeader, ToastService } from '@mean/shared';
+import { Autofocus, FormFieldOption, PageHeader, ToastService } from '@mean/shared';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ASSIGNMENT_STATUS_LABELS, AssignmentFilterStatus } from '../students/student.model';
@@ -28,6 +28,7 @@ import { BiometricSvc } from './biometric-service';
 @Component({
   selector: 'app-biometrics',
   imports: [
+    Autofocus,
     DecimalPipe,
     FormsModule,
     PageHeader,

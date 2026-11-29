@@ -31,8 +31,9 @@ html {
   --app-border-color: #dee2e6;
   --app-background-color: #f4f4f4;
   --app-surface-color: #ffffff;
-  --app-sidenav-color: #1a2d48;
-  --app-sidenav-text-color: #ffffff;
+  --app-sidenav-color: #ffffff;
+  --app-sidenav-text-color: #730000;
+  --app-sidenav-block-color: #730000;
   --app-button-color: #730000;
   --app-title-color: #730000;
   --app-card-title-color: #730000;
@@ -94,6 +95,7 @@ html.dark-theme {
   --app-surface-color: #121316;
   --app-sidenav-color: #000000;
   --app-sidenav-text-color: #ffffff;
+  --app-sidenav-block-color: #000000;
   --app-button-color: #214d73;
   --app-title-color: #1976d2;
   --app-card-title-color: var(--mat-sys-on-surface);
@@ -184,7 +186,7 @@ html:not(.dark-theme) {
 
   --mat-sys-surface: #ffffff;
   --mat-sys-surface-container-lowest: #ffffff;
-  --mat-sys-surface-container-low: #f8f9fa;
+  --mat-sys-surface-container-low: #efefef;
   --mat-sys-surface-container: #f4f4f4;
   --mat-sys-surface-container-high: #e9ecef;
   --mat-sys-surface-container-highest: #dee2e6;

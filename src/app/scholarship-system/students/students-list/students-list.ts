@@ -9,6 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { AuthService } from '@mean/auth';
 import {
+  Autofocus,
   PageHeader,
   Table,
   TableAction,
@@ -25,6 +26,7 @@ import { STUDENT_COLUMNS } from './students-list.model';
 @Component({
   selector: 'app-students-list',
   imports: [
+    Autofocus,
     PageHeader,
     Table,
     FormsModule,
@@ -53,7 +55,7 @@ export class StudentsList implements OnInit {
   readonly selectedStatus = signal<AssignmentFilterStatus | 'all'>('all');
   readonly search = signal('');
   readonly page = signal(1);
-  readonly pageSize = signal(100);
+  readonly pageSize = signal(10);
   readonly sortBy = signal('studentNumber:asc');
   readonly pageSizeOptions = [10, 25, 50, 100];
   readonly totalStudents = computed(() => this.pagination()?.totalElements ?? 0);

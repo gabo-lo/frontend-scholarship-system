@@ -10,6 +10,7 @@ import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/p
 import { MatSort, MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { Autofocus } from '../autofocus/autofocus';
 import { TableAction, TableCellClick, TableColumn, TablePageEvent } from './table.model';
 
 type CellValue = string | number | boolean | null;
@@ -27,6 +28,7 @@ type CellValue = string | number | boolean | null;
     MatTooltipModule,
     MatMenuModule,
     MatCheckboxModule,
+    Autofocus,
   ],
   templateUrl: './table.html',
   styleUrl: './table.scss',

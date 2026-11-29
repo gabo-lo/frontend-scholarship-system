@@ -1,30 +1,14 @@
 <app-page-header title="Beca alimentaria" icon="card_membership"></app-page-header>
 
 <main>
-  <mat-card appearance="outlined" class="section-card">
-    <mat-card-header>
-      <mat-card-title>Periodos de beca</mat-card-title>
-      <mat-card-subtitle>Catálogo vigente y fichas por periodo</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
-      <app-table
-        [columns]="columns"
-        [data]="periods()"
-        [showFilter]="false"
-        [showPagination]="false"
-        [sortable]="false"
-      />
-    </mat-card-content>
-  </mat-card>
-
   @if (canManage()) {
-    <div class="benefit-grid">
-      <mat-card appearance="outlined" class="section-card">
-        <mat-card-header>
-          <mat-card-title>Capacidad por cafetería</mat-card-title>
-          <mat-card-subtitle>Consulta y ajusta el cupo del periodo</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
+    <mat-card appearance="outlined" class="section-card management-card">
+      <mat-card-content class="management-grid">
+        <section class="management-section">
+          <mat-card-header>
+            <mat-card-title>Administración de capacidad y cupos por cafetería</mat-card-title>
+          </mat-card-header>
+
           <div class="form-row">
             <mat-form-field appearance="outline">
               <mat-label>Cafetería</mat-label>
@@ -53,20 +37,6 @@
               />
             </mat-form-field>
           </div>
-
-          @if (capacity(); as current) {
-            <p class="capacity-detail">
-              Asignadas: {{ current.assignedCount }} · Disponibles: {{ current.availableSlots }} ·
-              En espera: {{ current.waitlistCount }}
-              @if (current.isOverride) {
-                · Configuración personalizada
-              }
-            </p>
-            <p class="capacity-detail">
-              Global: {{ current.globalAssignedCount }} / {{ current.globalTotalSlots }} ·
-              Disponibles global: {{ current.globalAvailableSlots }}
-            </p>
-          }
 
           <div class="actions">
             <button mat-flat-button color="primary" (click)="saveCapacity()">
@@ -99,15 +69,13 @@
               </button>
             </div>
           }
-        </mat-card-content>
-      </mat-card>
+        </section>
 
-      <mat-card appearance="outlined" class="section-card">
-        <mat-card-header>
-          <mat-card-title>Gestión de fichas</mat-card-title>
-          <mat-card-subtitle>Asigna, libera o promueve estudiantes</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
+        <section class="management-section">
+          <mat-card-header>
+            <mat-card-title>Gestión de fichas</mat-card-title>
+          </mat-card-header>
+
           <mat-form-field appearance="outline" class="student-search">
             <mat-label>Buscar estudiante</mat-label>
             <input
@@ -115,6 +83,7 @@
               [ngModel]="studentSearch()"
               (ngModelChange)="onStudentSearch($event)"
               placeholder="Matrícula, nombre o credencial (con o sin ceros)"
+              appAutofocus
             />
             <mat-icon matSuffix>search</mat-icon>
           </mat-form-field>
@@ -171,8 +140,24 @@
               Promover de espera
             </button>
           </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
+        </section>
+      </mat-card-content>
+    </mat-card>
   }
+
+  <mat-card appearance="outlined" class="section-card">
+    <mat-card-header>
+      <mat-card-title>Periodos de beca</mat-card-title>
+      <mat-card-subtitle>Catálogo vigente y fichas por periodo</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <app-table
+        [columns]="columns"
+        [data]="periods()"
+        [showFilter]="false"
+        [showPagination]="false"
+        [sortable]="false"
+      />
+    </mat-card-content>
+  </mat-card>
 </main>

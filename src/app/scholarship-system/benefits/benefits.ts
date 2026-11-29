@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '@mean/auth';
-import { PageHeader, Table, ToastService } from '@mean/shared';
+import { Autofocus, PageHeader, Table, ToastService } from '@mean/shared';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { TenantSvc } from '../tenants/tenant-service';
@@ -20,6 +20,7 @@ import { BatchConflict, BENEFIT_PERIOD_COLUMNS } from './benefit.model';
 @Component({
   selector: 'app-benefits',
   imports: [
+    Autofocus,
     PageHeader,
     Table,
     FormsModule,

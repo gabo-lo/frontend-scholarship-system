@@ -9,12 +9,13 @@ h1 {
   padding: 20px 16px;
   font: var(--mat-sys-title-large);
   color: #ffffff;
+  background-color: var(--app-sidenav-block-color);
   text-align: center;
 }
 
 .side-nav-footer {
   margin-top: auto;
-  border-top: 1px solid rgb(255 255 255 / 12%);
+  border-top: 1px solid var(--app-border-color);
 }
 
 .logout {
@@ -23,13 +24,13 @@ h1 {
   appearance: none;
   border: 0;
   border-radius: 0;
-  background: none;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  background-color: var(--app-sidenav-block-color);
 
   mat-icon,
   span {
-    color: var(--app-sidenav-text-color);
+    color: #ffffff;
   }
 }

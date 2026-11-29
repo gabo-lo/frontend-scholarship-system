@@ -7,7 +7,7 @@
   @if (showFilter()) {
     <mat-form-field class="filter-field" appearance="outline">
       <mat-label>Buscar</mat-label>
-      <input matInput (keyup)="applyFilter($event)" placeholder="Buscar..." />
+      <input matInput (keyup)="applyFilter($event)" placeholder="Buscar..." appAutofocus />
       <mat-icon matPrefix>search</mat-icon>
     </mat-form-field>
   }

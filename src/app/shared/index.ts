@@ -5,6 +5,7 @@ export * from './table/table';
 export * from './field/field';
 export * from './form-builder/form-builder';
 export * from './breadcrumb/breadcrumb';
+export * from './autofocus/autofocus';
 export * from './page-header/page-header';
 export * from './kpi-card/kpi-card';
 export * from './notification-dropdown/notification-dropdown';
