@@ -9,6 +9,8 @@ import { StudentSvc } from '../students/student-service';
 import {
   AssignmentResponse,
   BENEFIT_PERIODS_MOCK,
+  BatchAssignmentResult,
+  BatchWaitlistResult,
   BenefitPeriod,
   CapacityResponse,
 } from './benefit.model';
@@ -127,6 +129,107 @@ export class BenefitSvc {
       );
   }
 
+  waitlistStudent(
+    tenantId: string,
+    studentId: string,
+  ): Observable<ApiResponse<AssignmentResponse>> {
+    if (environment.useMockData) {
+      return of({ data: this.mockAssignment(tenantId, studentId, 'WAITLIST') }).pipe(delay(300));
+    }
+
+    return this.api.post<AssignmentResponse>(`/tenants/${tenantId}/waitlist`, { studentId }).pipe(
+      catchError((error: unknown) => {
+        if (isBackendUnavailable(error)) {
+          return of({ data: this.mockAssignment(tenantId, studentId, 'WAITLIST') }).pipe(
+            delay(300),
+          );
+        }
+        return throwError(() => apiRequestError(error, 'No se pudo poner al estudiante en espera'));
+      }),
+    );
+  }
+
+  assignBatch(
+    tenantId: string,
+    studentIds: string[],
+    overflowToWaitlist: boolean,
+  ): Observable<ApiResponse<BatchAssignmentResult>> {
+    if (environment.useMockData) {
+      studentIds.forEach((studentId) => this.mockAssignment(tenantId, studentId, 'ASSIGNED'));
+      return of({
+        data: { assigned: studentIds.length, waitlisted: 0, conflicts: [] },
+      }).pipe(delay(300));
+    }
+
+    return this.api
+      .post<BatchAssignmentResult>(`/tenants/${tenantId}/assignments:batch`, {
+        studentIds,
+        overflowToWaitlist,
+      })
+      .pipe(
+        catchError((error: unknown) =>
+          throwError(() => apiRequestError(error, 'No se pudieron asignar las fichas')),
+        ),
+      );
+  }
+
+  waitlistBatch(
+    tenantId: string,
+    studentIds: string[],
+  ): Observable<ApiResponse<BatchWaitlistResult>> {
+    if (environment.useMockData) {
+      studentIds.forEach((studentId) => this.mockAssignment(tenantId, studentId, 'WAITLIST'));
+      return of({
+        data: { waitlisted: studentIds.length, conflicts: [] },
+      }).pipe(delay(300));
+    }
+
+    return this.api
+      .post<BatchWaitlistResult>(`/tenants/${tenantId}/waitlist:batch`, { studentIds })
+      .pipe(
+        catchError((error: unknown) =>
+          throwError(() => apiRequestError(error, 'No se pudo poner a los estudiantes en espera')),
+        ),
+      );
+  }
+
+  updatePeriodSlots(periodId: string, totalSlots: number): Observable<ApiResponse<BenefitPeriod>> {
+    if (environment.useMockData) {
+      const period = this._periods().find((item) => item.id === periodId);
+      const updated: BenefitPeriod = {
+        ...(period ??
+          this.activePeriod() ?? {
+            id: periodId,
+            code: '',
+            startDate: '',
+            endDate: '',
+            totalSlots,
+            absenceLimit: 6,
+            active: true,
+            assignedCount: 0,
+            availableSlots: totalSlots,
+            waitlistCount: 0,
+          }),
+        totalSlots,
+      };
+      this._periods.update((periods) =>
+        periods.map((item) => (item.id === periodId ? updated : item)),
+      );
+      return of({ data: updated }).pipe(delay(300));
+    }
+
+    return this.api.patch<BenefitPeriod>(`/benefit-periods/${periodId}/slots`, { totalSlots }).pipe(
+      tap((response) =>
+        this._periods.update((periods) =>
+          periods.map((item) => (item.id === response.data.id ? response.data : item)),
+        ),
+      ),
+      catchError((error: unknown) =>
+        throwError(() => apiRequestError(error, 'No se pudo guardar el cupo global')),
+      ),
+    );
+  }
+
   releaseAssignment(
     tenantId: string,
     studentId: string,
@@ -226,6 +329,10 @@ export class BenefitSvc {
         student.assignment?.status === 'WAITLIST' && student.assignment.tenantId === tenantId,
     ).length;
     const capacity = this.overrides.get(tenantId) ?? tenant?.capacity ?? period?.totalSlots ?? 0;
+    const globalTotalSlots = period?.totalSlots ?? 0;
+    const globalAssignedCount = students.filter(
+      (student) => student.assignment?.status === 'ASSIGNED',
+    ).length;
 
     return {
       tenantId,
@@ -236,6 +343,9 @@ export class BenefitSvc {
       availableSlots: Math.max(capacity - assignedCount, 0),
       waitlistCount,
       isOverride: this.overrides.has(tenantId),
+      globalTotalSlots,
+      globalAssignedCount,
+      globalAvailableSlots: Math.max(globalTotalSlots - globalAssignedCount, 0),
     };
   }
 

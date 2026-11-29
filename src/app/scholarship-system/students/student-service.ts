@@ -6,6 +6,7 @@ import { catchError, delay, Observable, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { TenantSvc } from '../tenants/tenant-service';
 import {
+  ASSIGNMENT_STATUS_LABELS,
   AssignmentFilterStatus,
   AssignmentSummary,
   CredentialResponse,
@@ -36,7 +37,9 @@ export class StudentSvc {
   readonly options = computed<FormFieldOption[]>(() =>
     this._students().map((student) => ({
       value: student.id,
-      label: `${student.studentNumber} · ${student.fullName}`,
+      label: `${student.studentNumber} · ${student.fullName} · ${
+        student.assignment ? ASSIGNMENT_STATUS_LABELS[student.assignment.status] : 'Sin ficha'
+      }`,
     })),
   );
 

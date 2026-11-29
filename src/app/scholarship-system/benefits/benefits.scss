@@ -36,3 +36,17 @@ main {
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+
+.student-search,
+.single-student {
+  width: 100%;
+}
+
+.global-slots {
+  margin-top: 0.5rem;
+}
+
+mat-checkbox {
+  display: block;
+  margin: 0.25rem 0 0.5rem;
+}

@@ -62,6 +62,10 @@
                 · Configuración personalizada
               }
             </p>
+            <p class="capacity-detail">
+              Global: {{ current.globalAssignedCount }} / {{ current.globalTotalSlots }} ·
+              Disponibles global: {{ current.globalAvailableSlots }}
+            </p>
           }
 
           <div class="actions">
@@ -74,6 +78,27 @@
               Usar capacidad por defecto
             </button>
           </div>
+
+          @if (canManageGlobalSlots()) {
+            <div class="form-row global-slots">
+              <mat-form-field appearance="outline">
+                <mat-label>Cupo global del periodo</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  min="0"
+                  [ngModel]="globalSlotsValue()"
+                  (ngModelChange)="globalSlotsValue.set($event)"
+                />
+              </mat-form-field>
+            </div>
+            <div class="actions">
+              <button mat-stroked-button color="primary" (click)="saveGlobalSlots()">
+                <mat-icon>save</mat-icon>
+                Guardar cupo global
+              </button>
+            </div>
+          }
         </mat-card-content>
       </mat-card>
 
@@ -83,8 +108,51 @@
           <mat-card-subtitle>Asigna, libera o promueve estudiantes</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
+          <mat-form-field appearance="outline" class="student-search">
+            <mat-label>Buscar estudiante</mat-label>
+            <input
+              matInput
+              [ngModel]="studentSearch()"
+              (ngModelChange)="onStudentSearch($event)"
+              placeholder="Matrícula, nombre o credencial (con o sin ceros)"
+            />
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
           <mat-form-field appearance="outline">
-            <mat-label>Estudiante</mat-label>
+            <mat-label>Estudiantes (selección múltiple)</mat-label>
+            <mat-select
+              multiple
+              [ngModel]="selectedStudentIds()"
+              (ngModelChange)="selectedStudentIds.set($event)"
+            >
+              @for (student of students(); track student.value) {
+                <mat-option [value]="student.value">{{ student.label }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ selectedStudentIds().length }} seleccionados</mat-hint>
+          </mat-form-field>
+
+          <mat-checkbox
+            [ngModel]="overflowToWaitlist()"
+            (ngModelChange)="overflowToWaitlist.set($event)"
+          >
+            Si se agota el cupo, pasar a lista de espera
+          </mat-checkbox>
+
+          <div class="actions">
+            <button mat-flat-button color="primary" (click)="assignSelected()">
+              <mat-icon>how_to_reg</mat-icon>
+              Asignar ficha a seleccionados
+            </button>
+            <button mat-stroked-button (click)="waitlistSelected()">
+              <mat-icon>schedule</mat-icon>
+              Poner en espera
+            </button>
+          </div>
+
+          <mat-form-field appearance="outline" class="single-student">
+            <mat-label>Estudiante (liberar / promover)</mat-label>
             <mat-select [ngModel]="selectedStudent()" (ngModelChange)="selectedStudent.set($event)">
               <mat-option value="">Sin estudiante</mat-option>
               @for (student of students(); track student.value) {
@@ -94,10 +162,6 @@
           </mat-form-field>
 
           <div class="actions">
-            <button mat-flat-button color="primary" (click)="assign()">
-              <mat-icon>how_to_reg</mat-icon>
-              Asignar ficha
-            </button>
             <button mat-stroked-button (click)="release()">
               <mat-icon>person_remove</mat-icon>
               Liberar ficha

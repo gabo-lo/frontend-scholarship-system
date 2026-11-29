@@ -25,6 +25,9 @@ export interface CapacityResponse {
   availableSlots: number;
   waitlistCount: number;
   isOverride: boolean;
+  globalTotalSlots: number;
+  globalAssignedCount: number;
+  globalAvailableSlots: number;
 }
 
 export interface AssignmentResponse {
@@ -48,6 +51,34 @@ export interface AssignStudentRequest {
 
 export interface PromoteRequest {
   studentId?: string | null;
+}
+
+export interface UpdatePeriodSlotsRequest {
+  totalSlots: number;
+}
+
+export interface BatchStudentsRequest {
+  studentIds: string[];
+}
+
+export interface BatchAssignRequest extends BatchStudentsRequest {
+  overflowToWaitlist: boolean;
+}
+
+export interface BatchConflict {
+  studentId: string;
+  reason: string;
+}
+
+export interface BatchAssignmentResult {
+  assigned: number;
+  waitlisted: number;
+  conflicts: BatchConflict[];
+}
+
+export interface BatchWaitlistResult {
+  waitlisted: number;
+  conflicts: BatchConflict[];
 }
 
 export const BENEFIT_PERIOD_COLUMNS: TableColumn<BenefitPeriod>[] = [
