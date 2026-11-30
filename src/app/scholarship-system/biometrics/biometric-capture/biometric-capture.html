@@ -23,7 +23,11 @@
   <div
     class="capture-status"
     [class.is-ready]="faceCentered()"
-    [class.is-warning]="faceStatus() === 'off-center' || faceStatus() === 'no-face'"
+    [class.is-warning]="
+      faceStatus() === 'off-center' ||
+      faceStatus() === 'no-face' ||
+      faceStatus() === 'multiple-faces'
+    "
     [class.is-error]="faceStatus() === 'error'"
     aria-live="polite"
   >

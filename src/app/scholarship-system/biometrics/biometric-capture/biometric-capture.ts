@@ -15,6 +15,7 @@ import { DrawingUtils, FaceLandmarker, type NormalizedLandmark } from '@mediapip
 import { MAX_FRAME_BYTES, REQUIRED_FRAMES } from '../biometric.model';
 import { FaceLandmarkerService } from '../face-landmarker-service';
 import {
+  CAPTURE_CROP_EXPANSION,
   CENTER_X_TOLERANCE,
   CENTER_Y_TOLERANCE,
   FACE_STATUS_LABELS,
@@ -71,6 +72,7 @@ export class BiometricCapture {
   private timer: ReturnType<typeof setInterval> | null = null;
   private frameId: number | null = null;
   private lastVideoTime = -1;
+  private lastLandmarks: NormalizedLandmark[] | null = null;
   private capturing = false;
 
   constructor() {
@@ -132,6 +134,7 @@ export class BiometricCapture {
   protected reset(): void {
     this.cleanup();
     this.frames.length = 0;
+    this.lastLandmarks = null;
     this.capturedCount.set(0);
     this.previews.set([]);
     this.ready.set(false);
@@ -146,6 +149,8 @@ export class BiometricCapture {
     switch (status) {
       case 'ready':
         return 'check_circle';
+      case 'multiple-faces':
+        return 'group';
       case 'no-face':
       case 'off-center':
         return 'center_focus_weak';
@@ -177,15 +182,26 @@ export class BiometricCapture {
 
     this.capturing = true;
     try {
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
+      const crop = this.faceCrop(this.lastLandmarks, video.videoWidth, video.videoHeight);
+      canvas.width = crop.width;
+      canvas.height = crop.height;
       const context = canvas.getContext('2d');
       if (!context) {
         this.captureError.emit('No se pudo procesar la imagen de la cámara.');
         return;
       }
 
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      context.drawImage(
+        video,
+        crop.x,
+        crop.y,
+        crop.width,
+        crop.height,
+        0,
+        0,
+        crop.width,
+        crop.height,
+      );
       const frame = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, 'image/jpeg', 0.9),
       );
@@ -231,9 +247,18 @@ export class BiometricCapture {
     if (video && video.readyState >= 2 && video.currentTime !== this.lastVideoTime) {
       this.lastVideoTime = video.currentTime;
       const result = this.landmarkerSvc.detect(video, performance.now());
-      const landmarks = result?.faceLandmarks?.[0] ?? null;
-      this.updateFaceStatus(landmarks);
-      this.drawOverlay(landmarks);
+      const faces = result?.faceLandmarks ?? [];
+      if (faces.length > 1) {
+        this.lastLandmarks = null;
+        this.faceCentered.set(false);
+        this.faceStatus.set('multiple-faces');
+        this.drawOverlay(faces[0] ?? null);
+      } else {
+        const landmarks = faces[0] ?? null;
+        this.lastLandmarks = landmarks;
+        this.updateFaceStatus(landmarks);
+        this.drawOverlay(landmarks);
+      }
     }
 
     this.frameId = requestAnimationFrame(this.renderLoop);
@@ -276,6 +301,54 @@ export class BiometricCapture {
 
     this.faceCentered.set(centered);
     this.faceStatus.set(centered ? 'ready' : 'off-center');
+  }
+
+  private faceCrop(
+    landmarks: NormalizedLandmark[] | null,
+    videoWidth: number,
+    videoHeight: number,
+  ): { x: number; y: number; width: number; height: number } {
+    if (!landmarks) {
+      return { x: 0, y: 0, width: videoWidth, height: videoHeight };
+    }
+
+    const points = FACE_OVAL_INDICES.map((index) => landmarks[index]).filter(
+      (point): point is NormalizedLandmark => !!point,
+    );
+    if (points.length === 0) {
+      return { x: 0, y: 0, width: videoWidth, height: videoHeight };
+    }
+
+    const xs = points.map((point) => point.x * videoWidth);
+    const ys = points.map((point) => point.y * videoHeight);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const faceWidth = maxX - minX;
+    const faceHeight = maxY - minY;
+    const centerX = (minX + maxX) / 2;
+    const centerY = (minY + maxY) / 2;
+    const size = Math.max(faceWidth, faceHeight) * CAPTURE_CROP_EXPANSION;
+
+    let x = Math.round(centerX - size / 2);
+    let y = Math.round(centerY - size / 2);
+    let width = Math.round(size);
+    let height = Math.round(size);
+
+    x = Math.max(0, x);
+    y = Math.max(0, y);
+    if (x + width > videoWidth) {
+      width = videoWidth - x;
+    }
+    if (y + height > videoHeight) {
+      height = videoHeight - y;
+    }
+    if (width <= 0 || height <= 0) {
+      return { x: 0, y: 0, width: videoWidth, height: videoHeight };
+    }
+
+    return { x, y, width, height };
   }
 
   private drawOverlay(landmarks: NormalizedLandmark[] | null): void {

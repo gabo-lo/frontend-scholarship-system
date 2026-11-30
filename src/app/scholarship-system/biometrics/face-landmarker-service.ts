@@ -29,7 +29,7 @@ export class FaceLandmarkerService {
       const landmarker = await FaceLandmarker.createFromOptions(vision, {
         baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'CPU' },
         runningMode: 'VIDEO',
-        numFaces: 1,
+        numFaces: 2,
         minFaceDetectionConfidence: 0.5,
         minFacePresenceConfidence: 0.5,
         minTrackingConfidence: 0.5,
