@@ -4,7 +4,13 @@ import { ASSIGNMENT_STATUS_LABELS, Student } from '../student.model';
 export const STUDENT_COLUMNS: TableColumn<Student>[] = [
   { key: 'studentNumber', label: 'Matrícula', type: 'text', bold: true },
   { key: 'fullName', label: 'Nombre completo', type: 'text' },
-  { key: 'tenantName', label: 'Cafetería', type: 'text' },
+  {
+    key: 'tenantName',
+    label: 'Cafetería',
+    type: 'text',
+    customRender: (student) =>
+      student.assignment?.status === 'ASSIGNED' ? student.assignment.tenantName : '—',
+  },
   {
     key: 'programCode',
     label: 'Programa',

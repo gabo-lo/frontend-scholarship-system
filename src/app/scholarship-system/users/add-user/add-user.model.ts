@@ -3,7 +3,7 @@ import { FormField, FormFieldOption } from '@mean/shared';
 
 export const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{3,30}$/;
 export const FULL_NAME_PATTERN = /^[\p{L}\s.'-]{3,120}$/u;
-export const PHONE_PATTERN = /^[0-9+\-()\s]{10,15}$/;
+export const PHONE_PATTERN = /^\d{10}$/;
 
 const optionalPasswordLength: ValidatorFn = (control) => {
   const value = String(control.value ?? '');
@@ -70,13 +70,13 @@ export function buildUserFormFields(options: UserFormOptions): FormField[] {
       name: 'phone',
       label: 'Número de teléfono',
       type: 'text',
-      placeholder: 'Ej. 555-123-4567',
+      placeholder: 'Ej. 5512345678',
       required: true,
-      maxLength: 15,
+      maxLength: 10,
       validators: [Validators.pattern(PHONE_PATTERN)],
       errorMessages: {
         required: 'El número de teléfono es obligatorio',
-        pattern: 'Ingresa un teléfono válido de 10 a 15 dígitos',
+        pattern: 'Ingresa un teléfono válido de 10 dígitos',
       },
       grids: 'col-span-12 md:col-span-4',
     },

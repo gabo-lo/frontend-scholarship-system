@@ -141,6 +141,7 @@ export const TENANT_FORM_FIELDS: FormField[] = [
     type: 'text',
     value: DEFAULT_TENANT_TIMEZONE,
     required: true,
+    readonly: true,
     maxLength: 63,
     placeholder: 'Ej. America/Mexico_City',
     errorMessages: {
