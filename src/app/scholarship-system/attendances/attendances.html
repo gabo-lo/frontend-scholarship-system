@@ -1,0 +1,56 @@
+<app-page-header title="Asistencias" icon="how_to_reg" />
+
+<main class="attendances-page">
+  <div class="page-toolbar">
+    @if (isSuperadmin()) {
+      <mat-form-field appearance="outline" class="tenant-field">
+        <mat-label>Cafetería</mat-label>
+        <mat-select [ngModel]="selectedTenant()" (ngModelChange)="onTenantChange($event)">
+          @for (tenant of tenantOptions(); track tenant.value) {
+            <mat-option [value]="tenant.value">{{ tenant.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-stroked-button type="button" (click)="openCloseWindows()">
+        <mat-icon>event_busy</mat-icon>
+        Cerrar ventanas vencidas
+      </button>
+    } @else if (userTenantName()) {
+      <span class="tenant-chip">
+        <mat-icon>store</mat-icon>
+        {{ userTenantName() }}
+      </span>
+    }
+  </div>
+
+  @if (selectedTenant()) {
+    <mat-tab-group>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>how_to_reg</mat-icon>
+          Registrar
+        </ng-template>
+        <div class="tab-content">
+          <app-attendance-check-in [tenantId]="selectedTenant()" />
+        </div>
+      </mat-tab>
+
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>list_alt</mat-icon>
+          Consulta
+        </ng-template>
+        <div class="tab-content">
+          <app-attendance-list [tenantId]="selectedTenant()" [refreshKey]="refreshKey()" />
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  } @else if (isSuperadmin()) {
+    <p class="empty-state">Selecciona una cafetería para registrar o consultar asistencias.</p>
+  } @else {
+    <p class="empty-state">
+      Tu usuario no tiene una cafetería asignada. Contacta a un administrador.
+    </p>
+  }
+</main>

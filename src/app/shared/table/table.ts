@@ -110,6 +110,10 @@ export class Table<T = unknown> {
     this.cellClick.emit({ column, row });
   }
 
+  protected visibleActions(row: T): TableAction<T>[] {
+    return this.actions().filter((action) => action.visible?.(row) ?? true);
+  }
+
   protected executeAction(action: TableAction<T>, row: T, event: Event): void {
     event.stopPropagation();
     action.action(row);

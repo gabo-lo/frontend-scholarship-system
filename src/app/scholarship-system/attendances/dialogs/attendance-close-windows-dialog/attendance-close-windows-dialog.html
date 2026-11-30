@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>Cerrar ventanas vencidas</h2>
+
+<mat-dialog-content>
+  <p>
+    Genera las faltas de las comidas cuyo horario ya terminó en las cafeterías activas. Es seguro
+    repetirlo: no duplica faltas.
+  </p>
+
+  @if (result(); as summary) {
+    <ul class="summary-list">
+      <li>
+        <span>Ventanas procesadas</span><strong>{{ summary.processedWindows }}</strong>
+      </li>
+      <li>
+        <span>Faltas creadas</span><strong>{{ summary.absencesCreated }}</strong>
+      </li>
+      <li>
+        <span>Fichas revocadas</span><strong>{{ summary.revokedAssignments }}</strong>
+      </li>
+      <li>
+        <span>Fichas promovidas</span><strong>{{ summary.promotedAssignments }}</strong>
+      </li>
+    </ul>
+  }
+
+  @if (errorMessage()) {
+    <p class="error" role="alert">{{ errorMessage() }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (result(); as summary) {
+    <button mat-flat-button color="primary" type="button" [mat-dialog-close]="summary">
+      Listo
+    </button>
+  } @else {
+    <button mat-button type="button" mat-dialog-close [disabled]="busy()">Cancelar</button>
+    <button mat-flat-button color="primary" type="button" [disabled]="busy()" (click)="run()">
+      {{ busy() ? 'Cerrando…' : 'Cerrar ventanas' }}
+    </button>
+  }
+</mat-dialog-actions>

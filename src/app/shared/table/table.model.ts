@@ -15,6 +15,7 @@ export interface TableAction<T = unknown> {
   icon: string;
   tooltip: string;
   color?: 'primary' | 'accent' | 'warn';
+  visible?: (row: T) => boolean;
   action: (row: T) => void;
 }
 

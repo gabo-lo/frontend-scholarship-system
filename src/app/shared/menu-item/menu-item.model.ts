@@ -46,4 +46,10 @@ export const MenuItems: MenuItem[] = [
     route: '/biometrics',
     roles: ['Superadmin', 'Admin', 'Checker'],
   },
+  {
+    title: 'Asistencias',
+    icon: 'how_to_reg',
+    route: '/attendances',
+    roles: ['Superadmin', 'Admin', 'Checker'],
+  },
 ];

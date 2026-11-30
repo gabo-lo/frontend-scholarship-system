@@ -1,0 +1,137 @@
+<div class="check-in-grid">
+  <section class="check-in-form">
+    <div class="section-heading">
+      <h2>Registrar asistencia</h2>
+      <p>
+        Identifica al becario por matrícula, nombre o credencial RFID y confirma con la captura
+        facial.
+      </p>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Buscar becario</mat-label>
+      <input
+        matInput
+        type="search"
+        appAutofocus
+        autocomplete="off"
+        [ngModel]="studentSearch()"
+        (ngModelChange)="onStudentSearch($event)"
+        placeholder="Matrícula o nombre"
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Becario</mat-label>
+      <mat-select [ngModel]="selectedStudent()" (ngModelChange)="selectedStudent.set($event)">
+        <mat-option value="">Sin seleccionar</mat-option>
+        @for (option of studentOptions(); track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+      <mat-hint>Solo becarios con ficha asignada en esta cafetería</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Credencial RFID</mat-label>
+      <input
+        matInput
+        autocomplete="off"
+        [ngModel]="rfid()"
+        (ngModelChange)="rfid.set($event)"
+        placeholder="Acerca la credencial al lector"
+      />
+      <mat-icon matSuffix>contactless</mat-icon>
+      <mat-hint>Si hay becario seleccionado, se usa la selección</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Comida</mat-label>
+      <mat-select [ngModel]="mealType()" (ngModelChange)="mealType.set($event)">
+        @for (option of mealOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (candidates().length > 0) {
+      <div class="candidates">
+        <p>
+          <strong>La credencial pertenece a varios becarios.</strong> Elige al correcto para
+          continuar:
+        </p>
+        @for (candidate of candidates(); track candidate.studentId) {
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="busy()"
+            (click)="chooseCandidate(candidate)"
+          >
+            {{ candidate.studentNumber }} · {{ candidate.fullName }}
+          </button>
+        }
+      </div>
+    }
+
+    <div class="actions">
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        [disabled]="busy() || frames().length !== requiredFrames"
+        (click)="submit()"
+      >
+        <mat-icon>how_to_reg</mat-icon>
+        {{ busy() ? 'Verificando…' : 'Registrar asistencia' }}
+      </button>
+    </div>
+    <p class="hint">Requiere {{ requiredFrames }} frames capturados del rostro.</p>
+
+    @if (lastResult(); as result) {
+      <div
+        class="result-card"
+        [class.is-match]="result.verificationResult === 'MATCH'"
+        [class.is-warning]="result.verificationResult !== 'MATCH'"
+      >
+        <mat-icon>{{ result.verificationResult === 'MATCH' ? 'verified' : 'warning' }}</mat-icon>
+        <div class="result-body">
+          <h3>{{ resultLabels[result.verificationResult] }}</h3>
+          @if (result.attendance; as attendance) {
+            <div class="result-grid">
+              <div>
+                <span>Becario</span>
+                <strong>{{ attendance.studentName || '—' }}</strong>
+              </div>
+              <div>
+                <span>Matrícula</span>
+                <strong>{{ attendance.studentNumber || '—' }}</strong>
+              </div>
+              <div>
+                <span>Comida</span>
+                <strong>{{ mealLabels[attendance.mealType] }}</strong>
+              </div>
+              <div>
+                <span>Hora</span>
+                <strong>{{ formatTime(attendance.checkedInAt) }}</strong>
+              </div>
+            </div>
+          }
+          @if (result.similarity !== null) {
+            <p class="hint">Similitud: {{ result.similarity * 100 | number: '1.1-1' }}%</p>
+          }
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="capture-section">
+    @for (session of captureSessions(); track session) {
+      <app-biometric-capture
+        (framesReady)="onFramesReady($event)"
+        (captureError)="onCaptureError($event)"
+        (captureReset)="onCaptureReset()"
+      />
+    }
+  </section>
+</div>

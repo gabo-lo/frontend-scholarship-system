@@ -1,0 +1,43 @@
+<h2 mat-dialog-title>Justificar falta</h2>
+
+<mat-dialog-content>
+  <div class="summary">
+    <strong>{{ attendance.studentName || '—' }}</strong>
+    <span>{{ attendance.studentNumber || '—' }}</span>
+    <span
+      >{{ mealLabels[attendance.mealType] }} · {{ formatServiceDate(attendance.serviceDate) }}</span
+    >
+  </div>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Motivo de la justificación</mat-label>
+    <textarea
+      matInput
+      rows="4"
+      appAutofocus
+      required
+      [maxlength]="maxLength"
+      [ngModel]="note()"
+      (ngModelChange)="note.set($event)"
+      placeholder="Ej. Cita médica"
+    ></textarea>
+    <mat-hint align="end">{{ note().length }} / {{ maxLength }}</mat-hint>
+  </mat-form-field>
+
+  @if (errorMessage()) {
+    <p class="error" role="alert">{{ errorMessage() }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="busy()">Cancelar</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    [disabled]="!canSubmit()"
+    (click)="submit()"
+  >
+    {{ busy() ? 'Guardando…' : 'Justificar' }}
+  </button>
+</mat-dialog-actions>

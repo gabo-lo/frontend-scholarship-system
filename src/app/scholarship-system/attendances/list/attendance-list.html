@@ -1,0 +1,70 @@
+<div class="filters">
+  <mat-form-field appearance="outline" class="date-field">
+    <mat-label>Fecha</mat-label>
+    <input matInput type="date" [ngModel]="serviceDate()" (ngModelChange)="onDateChange($event)" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Comida</mat-label>
+    <mat-select [ngModel]="mealType()" (ngModelChange)="onMealChange($event)">
+      @for (option of mealOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Estado</mat-label>
+    <mat-select [ngModel]="status()" (ngModelChange)="onStatusChange($event)">
+      @for (option of statusOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="student-field">
+    <mat-label>Becario</mat-label>
+    <input
+      matInput
+      type="search"
+      autocomplete="off"
+      [ngModel]="studentSearch()"
+      (ngModelChange)="onStudentSearch($event)"
+      placeholder="Buscar por matrícula o nombre"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="student-field">
+    <mat-label>Resultado de búsqueda</mat-label>
+    <mat-select [ngModel]="studentId()" (ngModelChange)="onStudentChange($event)">
+      <mat-option value="">Todos los becarios</mat-option>
+      @for (option of studentOptions(); track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<p class="total-label">
+  @if (loading()) {
+    Cargando asistencias…
+  } @else {
+    Mostrando {{ rows().length }} de {{ totalElements() }} registros
+  }
+</p>
+
+<app-table
+  [columns]="columns"
+  [data]="rows()"
+  [actions]="actions()"
+  [showFilter]="false"
+  [showPagination]="true"
+  [pageSize]="pageSize()"
+  [pageSizeOptions]="pageSizeOptions"
+  [totalElements]="totalElements()"
+  (pageChange)="onPageChange($event)"
+/>
+
+@if (!loading() && rows().length === 0) {
+  <p class="empty-hint">No hay registros para estos filtros.</p>
+}

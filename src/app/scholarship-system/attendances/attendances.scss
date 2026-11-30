@@ -1,0 +1,38 @@
+.attendances-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 1rem 1.5rem;
+}
+
+.page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  .tenant-field {
+    min-width: 260px;
+  }
+}
+
+.tenant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--app-border-color);
+  border-radius: 999px;
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.tab-content {
+  padding: 16px 4px;
+}
+
+.empty-state {
+  margin: 24px 0;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
