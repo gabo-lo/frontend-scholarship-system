@@ -69,6 +69,16 @@ html {
 
   // Loading overlay
   --app-loading-overlay-bg: rgba(255, 255, 255, 0.8);
+
+  // Brand
+  --app-brand: #881337;
+  --app-brand-soft: rgba(136, 19, 55, 0.08);
+  --app-brand-soft-bg: #fff1f2;
+  --app-brand-soft-bg-2: rgba(255, 241, 242, 0.7);
+  --app-brand-border: rgba(254, 205, 211, 0.9);
+  --app-brand-border-soft: rgba(254, 205, 211, 0.8);
+  --app-brand-shadow: rgba(136, 19, 55, 0.04);
+  --app-brand-on: #ffffff;
 }
 
 // Tema oscuro
@@ -131,6 +141,16 @@ html.dark-theme {
 
   // Loading overlay
   --app-loading-overlay-bg: rgba(0, 0, 0, 0.8);
+
+  // Brand
+  --app-brand: #fda4af;
+  --app-brand-soft: rgba(253, 164, 175, 0.14);
+  --app-brand-soft-bg: rgba(136, 19, 55, 0.2);
+  --app-brand-soft-bg-2: rgba(136, 19, 55, 0.14);
+  --app-brand-border: rgba(251, 113, 133, 0.28);
+  --app-brand-border-soft: rgba(251, 113, 133, 0.22);
+  --app-brand-shadow: rgba(0, 0, 0, 0.25);
+  --app-brand-on: #fff1f2;
 }
 html {
   @include mat.theme(
@@ -146,20 +166,19 @@ html {
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
   color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
   margin: 0;
+}
+
+html.dark-theme {
+  color-scheme: dark;
+
+  body {
+    background-color: var(--app-background-color);
+  }
 }
 /* You can add global styles to this file, and also import other style files */
 
@@ -214,9 +233,9 @@ html:not(.dark-theme) {
   }
 
   .mat-mdc-card {
-    background: #ffffff;
-    border: 1px solid rgba(254, 205, 211, 0.9);
-    box-shadow: 0 1px 2px rgba(136, 19, 55, 0.04);
+    background: var(--app-surface-color);
+    border: 1px solid var(--app-brand-border);
+    box-shadow: 0 1px 2px var(--app-brand-shadow);
   }
 
   .mat-mdc-card-title {
@@ -314,4 +333,102 @@ html:not(.dark-theme) {
       container-shape: 6px,
     )
   );
+}
+
+html.dark-theme {
+  .mat-mdc-card {
+    background: var(--app-surface-color);
+    border-color: var(--app-border-color);
+    box-shadow: none;
+  }
+
+  .table-wrapper {
+    background: var(--app-surface-color) !important;
+    border-color: var(--app-border-color) !important;
+    box-shadow: none !important;
+
+    table {
+      background: var(--app-surface-color) !important;
+
+      th {
+        background: rgba(255, 255, 255, 0.04) !important;
+        color: var(--app-brand) !important;
+        border-bottom-color: var(--app-border-color) !important;
+      }
+
+      td {
+        border-bottom-color: var(--app-border-color) !important;
+        color: var(--app-text-color);
+      }
+
+      .table-row:hover {
+        background: rgba(255, 255, 255, 0.03) !important;
+      }
+    }
+  }
+
+  .filters-container {
+    background: var(--app-surface-color) !important;
+    border-color: var(--app-border-color) !important;
+    box-shadow: none !important;
+  }
+
+  .kpi-card {
+    background: var(--app-surface-color) !important;
+    border-color: var(--app-border-color) !important;
+    box-shadow: none !important;
+
+    .kpi-icon-wrap {
+      background: var(--app-brand-soft-bg) !important;
+      border-color: var(--app-brand-border) !important;
+    }
+
+    .kpi-icon,
+    .kpi-title,
+    .kpi-value {
+      color: var(--app-brand) !important;
+    }
+
+    .kpi-period {
+      color: var(--app-text-muted-color) !important;
+    }
+  }
+
+  .info-card {
+    background: var(--app-surface-color) !important;
+    border-color: var(--app-border-color) !important;
+    box-shadow: none !important;
+
+    .info-card-header {
+      background: rgba(255, 255, 255, 0.03) !important;
+      border-bottom-color: var(--app-border-color) !important;
+    }
+
+    .info-card-body,
+    .info-lead {
+      color: var(--app-text-color) !important;
+    }
+
+    .info-note {
+      background: rgba(255, 255, 255, 0.03) !important;
+      border-color: var(--app-border-color) !important;
+      color: var(--app-text-color) !important;
+    }
+  }
+
+  .tenant-context {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: var(--app-border-color) !important;
+    color: var(--app-brand) !important;
+
+    .tenant-context-label,
+    .tenant-context-name,
+    .tenant-context-arrow {
+      color: var(--app-brand) !important;
+    }
+
+    .tenant-context-label {
+      opacity: 0.8;
+    }
+  }
 }
