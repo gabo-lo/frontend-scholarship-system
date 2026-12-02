@@ -1,0 +1,8 @@
+services:
+  frontend:
+    build:
+      context: .
+      network: host
+    ports:
+      - "4200:80"
+    restart: unless-stopped

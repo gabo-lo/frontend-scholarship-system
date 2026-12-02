@@ -8,7 +8,6 @@ To start a local development server, run:
 
 ```bash
 ng serve
-o
 ```
 
 To start the full application with Docker Compose, run:
