@@ -50,11 +50,15 @@ export class Dashboard implements OnInit {
   );
   readonly activePeriod = computed(() => this.benefitSvc.activePeriod());
 
+  readonly canLoadUsers = computed(() => this.isSuperadmin() || this.authService.hasRole('Admin'));
+
   ngOnInit(): void {
-    this.userSvc
-      .fetchAll()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({ error: () => this.notifyError('usuarios') });
+    if (this.canLoadUsers()) {
+      this.userSvc
+        .fetchAll()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({ error: () => this.notifyError('usuarios') });
+    }
     this.studentSvc
       .fetchAll()
       .pipe(takeUntilDestroyed(this.destroyRef))

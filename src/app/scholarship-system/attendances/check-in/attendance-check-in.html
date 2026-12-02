@@ -3,8 +3,8 @@
     <div class="section-heading">
       <h2>Registrar asistencia</h2>
       <p>
-        Identifica al becario por matrícula, nombre o credencial RFID y confirma con la captura
-        facial.
+        Busca al becario por matrícula, nombre o credencial RFID, selecciónalo y confirma con la
+        captura facial.
       </p>
     </div>
 
@@ -17,33 +17,27 @@
         autocomplete="off"
         [ngModel]="studentSearch()"
         (ngModelChange)="onStudentSearch($event)"
-        placeholder="Matrícula o nombre"
+        placeholder="Matrícula, nombre o credencial RFID"
       />
       <mat-icon matSuffix>search</mat-icon>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Becario</mat-label>
-      <mat-select [ngModel]="selectedStudent()" (ngModelChange)="selectedStudent.set($event)">
-        <mat-option value="">Sin seleccionar</mat-option>
-        @for (option of studentOptions(); track option.value) {
-          <mat-option [value]="option.value">{{ option.label }}</mat-option>
-        }
-      </mat-select>
       <mat-hint>Solo becarios con ficha asignada en esta cafetería</mat-hint>
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Credencial RFID</mat-label>
-      <input
-        matInput
-        autocomplete="off"
-        [ngModel]="rfid()"
-        (ngModelChange)="rfid.set($event)"
-        placeholder="Acerca la credencial al lector"
-      />
-      <mat-icon matSuffix>contactless</mat-icon>
-      <mat-hint>Si hay becario seleccionado, se usa la selección</mat-hint>
+      <mat-label>Becario</mat-label>
+      <mat-select
+        [ngModel]="selectedStudent()?.id ?? ''"
+        (ngModelChange)="onSelectedStudentChange($event)"
+        [disabled]="searching()"
+      >
+        <mat-option value="">Sin seleccionar</mat-option>
+        @for (student of searchResults(); track student.id) {
+          <mat-option [value]="student.id">
+            {{ student.studentNumber }} · {{ student.fullName }}
+          </mat-option>
+        }
+      </mat-select>
+      <mat-hint>{{ searchHint() }}</mat-hint>
     </mat-form-field>
 
     <mat-form-field appearance="outline">
@@ -54,25 +48,6 @@
         }
       </mat-select>
     </mat-form-field>
-
-    @if (candidates().length > 0) {
-      <div class="candidates">
-        <p>
-          <strong>La credencial pertenece a varios becarios.</strong> Elige al correcto para
-          continuar:
-        </p>
-        @for (candidate of candidates(); track candidate.studentId) {
-          <button
-            mat-stroked-button
-            type="button"
-            [disabled]="busy()"
-            (click)="chooseCandidate(candidate)"
-          >
-            {{ candidate.studentNumber }} · {{ candidate.fullName }}
-          </button>
-        }
-      </div>
-    }
 
     <div class="actions">
       <button

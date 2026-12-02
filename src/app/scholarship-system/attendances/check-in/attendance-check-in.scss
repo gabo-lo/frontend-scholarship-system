@@ -39,23 +39,6 @@
   }
 }
 
-.candidates {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--mat-sys-surface-container-low);
-
-  p {
-    margin: 0;
-    font: var(--mat-sys-body-small);
-    color: var(--mat-sys-on-surface-variant);
-  }
-}
-
 .actions {
   margin-top: 4px;
 }

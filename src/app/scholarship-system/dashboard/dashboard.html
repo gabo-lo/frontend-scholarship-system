@@ -10,18 +10,20 @@
         [period]="'Total registradas: ' + totalTenants()"
       ></app-kpi-card>
     }
-    <app-kpi-card
-      title="Usuarios activos"
-      [value]="activeUsers()"
-      icon="people"
-      period="Admins + Checkers"
-    ></app-kpi-card>
-    <app-kpi-card
-      title="Checkers activos"
-      [value]="checkers()"
-      icon="badge"
-      period="Revisores de asistencia"
-    ></app-kpi-card>
+    @if (canLoadUsers()) {
+      <app-kpi-card
+        title="Usuarios activos"
+        [value]="activeUsers()"
+        icon="people"
+        period="Admins + Checkers"
+      ></app-kpi-card>
+      <app-kpi-card
+        title="Checkers activos"
+        [value]="checkers()"
+        icon="badge"
+        period="Revisores de asistencia"
+      ></app-kpi-card>
+    }
     <app-kpi-card
       title="Estudiantes activos"
       [value]="activeStudents()"
