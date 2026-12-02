@@ -12,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { apiFieldErrors } from '@mean/helpers';
-import { FormBuilder, PageHeader, ToastService } from '@mean/shared';
+import { ConfirmDialogService, FormBuilder, PageHeader, ToastService } from '@mean/shared';
 import { TENANT_FORM_FIELDS } from './add-tenant.model';
 import { TenantSvc } from '../tenant-service';
 import { Tenant } from '../tenant.model';
@@ -28,6 +28,7 @@ export class AddTenant implements AfterViewInit {
   private readonly router = inject(Router);
   private readonly tenantSvc = inject(TenantSvc);
   private readonly toastService = inject(ToastService);
+  private readonly confirmDialogService = inject(ConfirmDialogService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly id = input<string>();
@@ -85,7 +86,24 @@ export class AddTenant implements AfterViewInit {
   }
 
   protected cancel(): void {
-    void this.router.navigate(['/tenants']);
+    if (!this.formBuilder().formGroup.dirty) {
+      void this.router.navigate(['/tenants']);
+      return;
+    }
+
+    this.confirmDialogService
+      .confirm({
+        title: '¿Descartar cambios?',
+        message: 'Si sales ahora, los cambios no guardados se perderán.',
+        confirmLabel: 'Salir',
+        cancelLabel: 'Continuar editando',
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          void this.router.navigate(['/tenants']);
+        }
+      });
   }
 
   protected saveTenant(value: unknown): void {

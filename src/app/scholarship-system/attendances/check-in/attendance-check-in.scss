@@ -12,6 +12,10 @@
 
   mat-form-field {
     width: 100%;
+
+    & + mat-form-field {
+      margin-top: 8px;
+    }
   }
 }
 

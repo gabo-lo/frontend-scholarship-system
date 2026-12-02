@@ -16,3 +16,6 @@ export * from './toast/toast.model';
 export * from './table/table.model';
 export * from './field/form-field.model';
 export * from './breadcrumb/breadcrumb';
+export * from './dialogs/confirm-dialog/confirm-dialog';
+export * from './dialogs/confirm-dialog/confirm-dialog.model';
+export * from './dialogs/confirm-dialog/confirm-dialog-service';

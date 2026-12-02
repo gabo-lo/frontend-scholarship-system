@@ -13,7 +13,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { AuthService } from '@mean/auth';
 import { apiFieldErrors } from '@mean/helpers';
-import { FormBuilder, PageHeader, ToastService } from '@mean/shared';
+import { ConfirmDialogService, FormBuilder, PageHeader, ToastService } from '@mean/shared';
 import { Observable, of, switchMap } from 'rxjs';
 import { TenantSvc } from '../../tenants/tenant-service';
 import { buildStudentFormFields } from './add-student.model';
@@ -37,6 +37,7 @@ export class AddStudent implements AfterViewInit {
   private readonly tenantSvc = inject(TenantSvc);
   private readonly authService = inject(AuthService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmDialogService = inject(ConfirmDialogService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly id = input<string>();
@@ -96,7 +97,24 @@ export class AddStudent implements AfterViewInit {
   }
 
   protected cancel(): void {
-    void this.router.navigate(['/students']);
+    if (!this.formBuilder().formGroup.dirty) {
+      void this.router.navigate(['/students']);
+      return;
+    }
+
+    this.confirmDialogService
+      .confirm({
+        title: '¿Descartar cambios?',
+        message: 'Si sales ahora, los cambios no guardados se perderán.',
+        confirmLabel: 'Salir',
+        cancelLabel: 'Continuar editando',
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          void this.router.navigate(['/students']);
+        }
+      });
   }
 
   protected saveStudent(value: unknown): void {

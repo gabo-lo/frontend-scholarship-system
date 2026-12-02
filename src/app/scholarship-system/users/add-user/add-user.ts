@@ -13,7 +13,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { AuthService, Role } from '@mean/auth';
 import { apiFieldErrors } from '@mean/helpers';
-import { FormBuilder, PageHeader, ToastService } from '@mean/shared';
+import { ConfirmDialogService, FormBuilder, PageHeader, ToastService } from '@mean/shared';
 import { USER_ROLE_OPTIONS, User } from '../user.model';
 import { UserSvc } from '../user-service';
 import { toCreateUserRequest, toUpdateUserRequest } from '../user.mapper';
@@ -32,6 +32,7 @@ export class AddUser implements AfterViewInit {
   private readonly tenantSvc = inject(TenantSvc);
   private readonly authService = inject(AuthService);
   private readonly toastService = inject(ToastService);
+  private readonly confirmDialogService = inject(ConfirmDialogService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly id = input<string>();
@@ -97,7 +98,24 @@ export class AddUser implements AfterViewInit {
   }
 
   protected cancel(): void {
-    void this.router.navigate(['/users']);
+    if (!this.formBuilder().formGroup.dirty) {
+      void this.router.navigate(['/users']);
+      return;
+    }
+
+    this.confirmDialogService
+      .confirm({
+        title: '¿Descartar cambios?',
+        message: 'Si sales ahora, los cambios no guardados se perderán.',
+        confirmLabel: 'Salir',
+        cancelLabel: 'Continuar editando',
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          void this.router.navigate(['/users']);
+        }
+      });
   }
 
   protected saveUser(value: unknown): void {
