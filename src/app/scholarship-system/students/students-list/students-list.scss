@@ -7,10 +7,11 @@ main {
   flex-wrap: wrap;
   gap: 1rem;
   margin-bottom: 1rem;
-  background: var(--app-surface-color);
-  padding: 1rem;
-  border-radius: 8px;
-  border: 1px solid var(--app-border-color);
+  background: linear-gradient(90deg, rgba(255, 241, 242, 0.45), rgba(255, 241, 242, 0.15), transparent);
+  padding: 1.25rem;
+  border-radius: 16px;
+  border: 1px solid rgba(254, 205, 211, 0.9);
+  box-shadow: 0 1px 2px rgba(136, 19, 55, 0.04);
 }
 
 .filters-container mat-form-field {

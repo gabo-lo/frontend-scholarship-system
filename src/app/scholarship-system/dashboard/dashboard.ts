@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '@mean/auth';
 import { KpiCard, PageHeader, ToastService } from '@mean/shared';
 import { TenantSvc } from '../tenants/tenant-service';
@@ -10,7 +11,7 @@ import { BenefitSvc } from '../benefits/benefit-service';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [PageHeader, KpiCard, MatCardModule],
+  imports: [PageHeader, KpiCard, MatCardModule, MatIconModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })

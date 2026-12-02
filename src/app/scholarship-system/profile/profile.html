@@ -1,0 +1,65 @@
+<app-page-header title="Mi perfil" icon="person"></app-page-header>
+
+<section class="profile-page" aria-label="Información del perfil">
+  @if (user(); as currentUser) {
+    <mat-card appearance="outlined" class="profile-card">
+      <div class="profile-hero">
+        <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+        <div class="profile-identity">
+          <h2 class="profile-name">{{ currentUser.fullName }}</h2>
+          <p class="profile-username">&#64;{{ currentUser.username }}</p>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <dl class="profile-details">
+        <div class="detail-row">
+          <dt>
+            <mat-icon aria-hidden="true">badge</mat-icon>
+            Nombre completo
+          </dt>
+          <dd>{{ currentUser.fullName }}</dd>
+        </div>
+
+        <div class="detail-row">
+          <dt>
+            <mat-icon aria-hidden="true">alternate_email</mat-icon>
+            Usuario
+          </dt>
+          <dd>{{ currentUser.username }}</dd>
+        </div>
+
+        <div class="detail-row">
+          <dt>
+            <mat-icon aria-hidden="true">mail</mat-icon>
+            Correo electrónico
+          </dt>
+          <dd>{{ currentUser.email || '—' }}</dd>
+        </div>
+
+        <div class="detail-row">
+          <dt>
+            <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+            Rol
+          </dt>
+          <dd>{{ rolesLabel() }}</dd>
+        </div>
+
+        <div class="detail-row">
+          <dt>
+            <mat-icon aria-hidden="true">storefront</mat-icon>
+            Cafetería
+          </dt>
+          <dd>{{ tenantLabel() }}</dd>
+        </div>
+      </dl>
+    </mat-card>
+  } @else {
+    <mat-card appearance="outlined" class="profile-card">
+      <mat-card-content>
+        <p class="empty-state">No hay información de usuario disponible.</p>
+      </mat-card-content>
+    </mat-card>
+  }
+</section>

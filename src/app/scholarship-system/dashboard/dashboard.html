@@ -37,12 +37,20 @@
   </div>
 
   <mat-card appearance="outlined" class="info-card">
-    <mat-card-header>
-      <mat-card-title>Sistema de Becas Alimentarias</mat-card-title>
-      <mat-card-subtitle>{{ activePeriod()?.code ?? 'Sin periodo activo' }}</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
-      <p>
+    <div class="info-card-header">
+      <div class="info-header-left">
+        <div class="info-header-icon" aria-hidden="true">
+          <mat-icon>storefront</mat-icon>
+        </div>
+        <div>
+          <mat-card-title>Sistema de Becas Alimentarias</mat-card-title>
+          <mat-card-subtitle>Registro y Autenticación de Alumnos Becarios</mat-card-subtitle>
+        </div>
+      </div>
+      <span class="status-pill">{{ activePeriod()?.code ?? 'Activo' }}</span>
+    </div>
+    <mat-card-content class="info-card-body">
+      <p class="info-lead">
         Gestión de cafeterías, usuarios, estudiantes y fichas de beca conectada a la API REST.
         @if (activePeriod(); as period) {
           Vigencia del {{ period.startDate }} al {{ period.endDate }}.
@@ -51,10 +59,13 @@
       @if (loading()) {
         <p class="muted">Cargando información…</p>
       }
-      <p class="muted">
-        Si la API no está disponible, los servicios conservan los datos de demostración para
-        continuar trabajando.
-      </p>
+      <div class="info-note">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <p>
+          <strong>Nota:</strong> Si la API no está disponible, los servicios conservan los datos de
+          demostración para continuar trabajando.
+        </p>
+      </div>
     </mat-card-content>
   </mat-card>
 </main>

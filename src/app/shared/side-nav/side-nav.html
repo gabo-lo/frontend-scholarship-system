@@ -1,5 +1,20 @@
 <h1>SIVBA-UNSIS</h1>
 
+<section class="tenant-context" aria-label="Cafetería activa">
+  <div class="tenant-context-main">
+    <div class="tenant-context-icon" aria-hidden="true">
+      <mat-icon>storefront</mat-icon>
+    </div>
+    <div class="tenant-context-body">
+      <span class="tenant-context-label">Cafetería activa</span>
+      <span class="tenant-context-name">{{ tenantName() }}</span>
+    </div>
+  </div>
+  <mat-icon class="tenant-context-arrow" aria-hidden="true">expand_more</mat-icon>
+</section>
+
+<div class="sidenav-divider" aria-hidden="true"></div>
+
 <mat-nav-list>
   @for (item of visibleItems(); track item.route + item.title) {
     <app-menu-item

@@ -2,7 +2,9 @@
   <mat-card-content>
     <div class="kpi-layout">
       @if (icon()) {
-        <mat-icon class="kpi-icon" aria-hidden="true">{{ icon() }}</mat-icon>
+        <div class="kpi-icon-wrap" aria-hidden="true">
+          <mat-icon class="kpi-icon">{{ icon() }}</mat-icon>
+        </div>
       }
       <div class="kpi-body">
         <p class="kpi-title">{{ title() }}</p>

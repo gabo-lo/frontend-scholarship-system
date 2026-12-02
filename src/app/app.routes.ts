@@ -177,6 +177,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./scholarship-system/attendances/attendances').then((m) => m.Attendances),
       },
+      {
+        path: 'profile',
+        data: {
+          breadcrumb: 'Mi perfil',
+        },
+        loadComponent: () =>
+          import('./scholarship-system/profile/profile').then((m) => m.Profile),
+      },
     ],
   },
   {

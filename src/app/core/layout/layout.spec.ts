@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { MatDrawer } from '@angular/material/sidenav';
 import { DebugElement, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { AuthService } from '@mean/auth';
 
 import { Layout } from './layout';
 import { LoadingService } from '../loading';
@@ -17,14 +18,28 @@ describe('Layout', () => {
       isLoading: signal(false),
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [Layout],
       providers: [
         provideRouter([]),
-        { provide: Keycloak, useValue: { logout: () => Promise.resolve() } },
         { provide: LoadingService, useValue: loadingServiceMock },
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: signal({
+              id: '1',
+              username: 'admin_caf1',
+              fullName: 'Admin Cafetería Central',
+              email: 'admin.caf1@beca.com',
+              roles: ['Admin'],
+              tenantName: 'Cafetería Central',
+            }),
+            hasAnyRole: (roles: string[]) => roles.includes('Admin'),
+            logout: () => undefined,
+          },
+        },
       ],
-    });
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Layout);
     component = fixture.componentInstance;

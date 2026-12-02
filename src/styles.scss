@@ -214,7 +214,9 @@ html:not(.dark-theme) {
   }
 
   .mat-mdc-card {
-    background-color: var(--app-surface-color);
+    background: #ffffff;
+    border: 1px solid rgba(254, 205, 211, 0.9);
+    box-shadow: 0 1px 2px rgba(136, 19, 55, 0.04);
   }
 
   .mat-mdc-card-title {
@@ -239,7 +241,7 @@ html:not(.dark-theme) {
     }
   }
 
-  .kpi-icon {
+  .kpi-icon:not(.kpi-icon-wrap .kpi-icon) {
     background-color: var(--app-field-icon-bg);
     border-radius: 8px;
     padding: 6px;
