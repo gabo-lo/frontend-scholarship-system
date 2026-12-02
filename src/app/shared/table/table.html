@@ -14,12 +14,7 @@
 
   <!-- Table -->
   <div class="table-wrapper">
-    <table
-      mat-table
-      [dataSource]="dataSource"
-      matSort
-      (matSortChange)="changeSort($event)"
-    >
+    <table mat-table [dataSource]="dataSource" matSort (matSortChange)="changeSort($event)">
       <!-- Selection Column -->
       @if (showSelection()) {
         <ng-container matColumnDef="select">

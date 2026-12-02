@@ -16,9 +16,7 @@ export class SideNav {
 
   readonly activeSection = input.required<string>();
   readonly user = this.authService.currentUser;
-  readonly tenantName = computed(
-    () => this.user()?.tenantName ?? 'Todas las cafeterías',
-  );
+  readonly tenantName = computed(() => this.user()?.tenantName ?? 'Todas las cafeterías');
 
   readonly visibleItems = computed(() => {
     const section = this.activeSection();

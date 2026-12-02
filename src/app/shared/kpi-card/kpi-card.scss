@@ -9,7 +9,9 @@
   border-radius: 16px !important;
   background: #ffffff !important;
   box-shadow: 0 1px 2px rgba(136, 19, 55, 0.04) !important;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 
   &:hover {
     border-color: #881337 !important;

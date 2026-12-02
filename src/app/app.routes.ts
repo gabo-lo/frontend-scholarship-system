@@ -182,8 +182,7 @@ export const routes: Routes = [
         data: {
           breadcrumb: 'Mi perfil',
         },
-        loadComponent: () =>
-          import('./scholarship-system/profile/profile').then((m) => m.Profile),
+        loadComponent: () => import('./scholarship-system/profile/profile').then((m) => m.Profile),
       },
     ],
   },

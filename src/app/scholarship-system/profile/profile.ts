@@ -16,9 +16,7 @@ export class Profile {
 
   readonly user = this.authService.currentUser;
   readonly rolesLabel = computed(() => this.user()?.roles.join(', ') ?? '—');
-  readonly tenantLabel = computed(
-    () => this.user()?.tenantName ?? 'Todas las cafeterías',
-  );
+  readonly tenantLabel = computed(() => this.user()?.tenantName ?? 'Todas las cafeterías');
   readonly initials = computed(() => {
     const name = this.user()?.fullName?.trim() ?? '';
     if (!name) return '?';
