@@ -52,9 +52,4 @@ export const MenuItems: MenuItem[] = [
     route: '/attendances',
     roles: ['Superadmin', 'Admin', 'Checker'],
   },
-  {
-    title: 'Mi perfil',
-    icon: 'person',
-    route: '/profile',
-  },
 ];
